@@ -1,3 +1,15 @@
+## 2026-11-29 02:45 UTC — CI final da gravação local de mapas
+
+- PR #28 head: `d77720aadea24a79246ce7b7d03c06863e2dcae2`.
+- Windows CI #214 [46217093533](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46217093533): **SUCCESS**; **114 passed, 14 warnings** em 3,57 s.
+- Validador PowerShell, installer smoke, imports, construção Tk, PyInstaller, metadados EXE, arranque empacotado, ZIP, verificação independente e upload: PASS.
+- ZIP SHA-256: `59d0aa9bd75638b2120006c185bf414e946096daba5a7a74488fd0cbbd7e6561`.
+- Artefacto temporário ID `15291904428`, digest `f56e8bc71b83bfaa38cec3d8ef5adedd4c896fc1b5c67b50f218f6a2a2f086e4`, expira em 13-12-2026.
+- Os novos testes rejeitam nomes reservados do Windows e confirmam que nomes semelhantes mas válidos continuam aceites.
+- PR #28 permanece draft e não integrada. A aceitação interactiva no PC do utilizador não foi executada.
+- O roadmap regista 29 branches observadas (main + 28), cinco PRs abertas (#24–#28), zero issues independentes abertas e zero releases públicas.
+- Decisão pendente: separar recursos empacotados de dados persistentes do utilizador. Não migrar caminhos para AppData sem aprovação e plano de compatibilidade.
+
 ## 2026-11-29 — mapa local seguro e reavaliação global
 
 - Main revalidada: `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`; nenhuma alteração directa na main.
