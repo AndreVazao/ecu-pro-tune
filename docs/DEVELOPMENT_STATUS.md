@@ -1,3 +1,13 @@
+## 2026-11-29 — revalidação da main e CI #200
+
+- Main/default branch confirmada: `main`, SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`.
+- Windows CI push run #200 [45761769528](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/45761769528): **SUCCESS**; **78 passed, 14 warnings** em 4,45 s.
+- Installer smoke, imports, construção Tk/dashboard/Scheduler, PyInstaller, metadados EXE, arranque empacotado, ZIP, verificação independente e upload: PASS.
+- ZIP SHA-256: `fb8f904bf5b30bd62a5f2c0b76870ede1ea2406e75b9ae1010112292d6c1917b`.
+- Artefacto temporário ID `15089144559`, digest `5a24ae613064768531b82d09d4a880d46d3766ec3cec81928dd0ef75c7045800`, expira em 10-12-2026.
+- O CI da main é de 26-11-2026 e valida o SHA actual da main; não valida as PRs abertas #24–#28.
+- O workflow da main ainda usa actions v4/v5 e emite aviso de depreciação Node 20. A modernização para Node 24 está na PR #25, ainda não integrada.
+
 ## 2026-11-29 02:45 UTC — CI final da gravação local de mapas
 
 - PR #28 head: `d77720aadea24a79246ce7b7d03c06863e2dcae2`.
