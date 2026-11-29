@@ -294,3 +294,30 @@ def test_profile_manager_rejects_numeric_overflow_json(
 
     with pytest.raises(ValueError):
         manager.load_saved_profile("invalid")
+
+
+
+def test_ecu_manager_apply_profile_reports_local_validation_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configs = tmp_path / "configs"
+    maps = tmp_path / "maps"
+    configs.mkdir()
+    maps.mkdir()
+    (configs / "local.json").write_text(
+        '{"Profile_Name":"Local only"}', encoding="utf-8"
+    )
+    monkeypatch.setattr(ecu_module, "CONFIGS_DIR", configs)
+    monkeypatch.setattr(ecu_module, "MAPS_DIR", maps)
+
+    manager = ECUManager()
+    messages: list[str] = []
+    monkeypatch.setattr(
+        manager.logger, "info", lambda message, *args: messages.append(message % args)
+    )
+
+    assert manager.apply_profile("local.json") == (True, [])
+    assert messages == [
+        "Loading profile: %s" % (configs / "local.json"),
+        "Profile validated locally; no ECU operation performed: local.json",
+    ]
