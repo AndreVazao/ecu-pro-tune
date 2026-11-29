@@ -21,6 +21,38 @@ def test_save_values_rejects_unsafe_names(tmp_path: Path, name: str) -> None:
         MapEditor.save_values([1.0], name, tmp_path)
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "CON",
+        "con",
+        "PRN",
+        "AUX",
+        "NUL",
+        "CONIN$",
+        "CONOUT$",
+        "COM1",
+        "COM9",
+        "LPT1",
+        "LPT9",
+        "COM¹",
+        "LPT³",
+        "CON.json",
+        "CON .json",
+        "AUX.profile",
+    ],
+)
+def test_save_values_rejects_reserved_windows_device_names(tmp_path: Path, name: str) -> None:
+    with pytest.raises(ValueError, match="dispositivo reservado"):
+        MapEditor.save_values([1.0], name, tmp_path)
+
+
+@pytest.mark.parametrize("name", ["CONSOLE", "COM0", "COM10", "LPT0", "normal-con"])
+def test_save_values_allows_names_that_only_resemble_reserved_devices(tmp_path: Path, name: str) -> None:
+    target = MapEditor.save_values([1.0], name, tmp_path)
+    assert target == tmp_path / f"{name}.json"
+
+
 @pytest.mark.parametrize("values", [[], [float("nan")], [float("inf")], [-101.0], [101.0]])
 def test_save_values_rejects_invalid_numeric_data(tmp_path: Path, values: list[float]) -> None:
     with pytest.raises(ValueError):
