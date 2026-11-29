@@ -8,7 +8,7 @@ from pathlib import Path
 import ttkbootstrap as ttk
 from ttkbootstrap.constants import BOTH, LEFT, RIGHT, X, Y
 from tkinter import messagebox, simpledialog
-from src.tuning.validators import clamp, validate_numeric_map, validate_map_name
+from src.tuning.validators import clamp, validate_numeric_map, validate_map_name\nfrom src.utils.paths import MAPS_DIR
 
 
 class MapEditor(ttk.Frame):
