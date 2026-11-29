@@ -81,6 +81,7 @@ class ECUManager:
         return missing
 
     def apply_profile(self, profile_filename: str) -> tuple[bool, list[str]]:
+        """Validate a profile and its local map references; never writes to an ECU."""
         profile = self.load_profile(profile_filename)
         missing = self.validate_profile_maps(profile)
         if missing:
@@ -90,7 +91,10 @@ class ECUManager:
                 missing,
             )
             return False, missing
-        self.logger.info("Profile applied successfully: %s", profile_filename)
+        self.logger.info(
+            "Profile validated locally; no ECU operation performed: %s",
+            profile_filename,
+        )
         return True, []
 
     def list_numeric_arrays(self, profile_filename: str) -> dict[str, list[float]]:
