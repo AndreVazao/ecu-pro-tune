@@ -96,3 +96,18 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 ## Regra de conclusão
 
 A prontidão 0.1.0 só é declarada quando os gates A–C estiverem satisfeitos, a aceitação manual real for 14/14 PASS, o relatório tiver evidência e o pacote/version/hash corresponderem. CI verde, preview, artefacto temporário ou testes sintéticos, isoladamente, não equivalem a release aceite. Não publicar tag/release nem iniciar hardware sem aprovação explícita.
+
+
+## Atualização de evolução contínua — 29-11-2026
+
+### Fluxo de guardar mapa local
+
+- [ ] PR dedicada para ligar o botão «Guardar mapa» ao editor numérico.
+- [ ] Identificador/nome validado, sem caracteres de caminho e sem extensão obrigatória.
+- [ ] Valores finitos e dentro do intervalo atualmente suportado (-100..100) antes de guardar.
+- [ ] Publicação do ficheiro atómica e sem sobrescrever um mapa existente; conflitos devem ser explícitos.
+- [ ] Testes de regressão para nome, valores, preservação de ficheiro e limpeza de temporários.
+- [ ] Mensagem de UI clarifica que guardar é operação local e não escreve na ECU.
+- [ ] Testes CI e revisão; PR não integrada até decisão explícita.
+
+Estado desta frente: implementação proposta em branch independente, validação CI pendente.
