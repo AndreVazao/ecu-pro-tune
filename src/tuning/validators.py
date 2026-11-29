@@ -5,6 +5,20 @@ import re
 from typing import Iterable
 
 
+_RESERVED_WINDOWS_DEVICE_NAMES = frozenset(
+    {"con", "prn", "aux", "nul", "conin$", "conout$"}
+)
+
+
+def _is_reserved_windows_device_name(name: str) -> bool:
+    # Windows reserves device names even when a file extension is appended.
+    # Trailing spaces/dots before the first dot are normalized by Win32 paths.
+    stem = name.split(".", 1)[0].rstrip(" .").casefold()
+    if stem in _RESERVED_WINDOWS_DEVICE_NAMES:
+        return True
+    return re.fullmatch(r"(?:com|lpt)[1-9¹²³]", stem, flags=re.IGNORECASE) is not None
+
+
 def clamp(value: float, minimum: float, maximum: float) -> float:
     if minimum > maximum:
         raise ValueError("O limite mínimo não pode exceder o máximo.")
@@ -49,5 +63,7 @@ def validate_map_name(name: str) -> tuple[bool, str]:
         return False, "O nome contém caracteres não permitidos."
     if cleaned.endswith((" ", ".")):
         return False, "O nome não pode terminar com espaço ou ponto."
+    if _is_reserved_windows_device_name(cleaned):
+        return False, "O nome corresponde a um dispositivo reservado do Windows."
 
     return True, "OK"
