@@ -5,10 +5,13 @@ import os
 import tempfile
 import tkinter as tk
 from pathlib import Path
+from tkinter import messagebox, simpledialog
+
 import ttkbootstrap as ttk
 from ttkbootstrap.constants import BOTH, LEFT, RIGHT, X, Y
-from tkinter import messagebox, simpledialog
-from src.tuning.validators import clamp, validate_numeric_map, validate_map_name\nfrom src.utils.paths import MAPS_DIR
+
+from src.tuning.validators import clamp, validate_numeric_map, validate_map_name
+from src.utils.paths import MAPS_DIR
 
 
 class MapEditor(ttk.Frame):
@@ -84,15 +87,15 @@ class MapEditor(ttk.Frame):
         temp_path: Path | None = None
         try:
             with tempfile.NamedTemporaryFile(
-                mode="w", encoding="utf-8", newline="\\n",
+                mode="w", encoding="utf-8", newline="\n",
                 dir=maps_dir, prefix=".map-save-", suffix=".tmp", delete=False
             ) as handle:
                 handle.write(payload)
-                handle.write("\\n")
+                handle.write("\n")
                 handle.flush()
                 os.fsync(handle.fileno())
                 temp_path = Path(handle.name)
-            # Atomic no-overwrite publication: hard-link creation fails if target exists.
+            # Atomic publication without overwrite: hard-link fails if target already exists.
             os.link(temp_path, target)
             return target
         except FileExistsError as exc:
@@ -118,11 +121,14 @@ class MapEditor(ttk.Frame):
         self.status.configure(text=f"Mapa guardado localmente: {target.name}")
         messagebox.showinfo(
             "Mapa guardado",
-            f"Mapa guardado em\\n{target}\\n\\nEsta operação guarda apenas um ficheiro local. Não escreve na ECU.",
+            f"Mapa guardado em\n{target}\n\nEsta operação guarda apenas um ficheiro local. Não escreve na ECU.",
             parent=self,
         )
 
     def export_json(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"values": self.read_values()}, indent=2, allow_nan=False), encoding="utf-8")
+        path.write_text(
+            json.dumps({"values": self.read_values()}, indent=2, allow_nan=False),
+            encoding="utf-8",
+        )
         self.status.configure(text=f"Guardado: {path.name}")
