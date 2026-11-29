@@ -17,9 +17,9 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 | GUI desktop | Implementada | ttkbootstrap/Tk; CI constrói o dashboard; falta aceitação interativa em Windows de utilizador |
 | Performance / Showcase | Implementados | Modos presentes na seleção e dashboard |
 | Dashboard | Simulação local | RPM e load em séries distintas com escalas explícitas; janela nominal 36 s; sem telemetria real |
-| Perfis e mapas | Implementados | JSON, editor numérico, validação e carregamento; validação manual pendente |
+| Perfis e mapas | Parcialmente implementados | Main: carregar/validar perfis e arrays; PR #28 acrescenta gravação local. Ainda não há biblioteca GUI para listar/carregar mapas guardados. |
 | Backup / rollback | Implementados | cópia/restauro, nomes seguros, backup sem sobrescrever no mesmo segundo e testes de backup corrompido |
-| Scheduler | Core + GUI simulada | Gestão de agendamentos na GUI: listar, criar, atualizar e cancelar; callbacks apenas simulados, sem escrita ECU |
+| Scheduler | Core + GUI simulada | Gestão na GUI: listar, criar, refrescar e cancelar; não edita agendamentos. Callbacks simulados, sem escrita ECU. |
 | Logs | Implementados | Rotação UTF-8; falhas de callback/storage do Scheduler registadas com traceback e retry pendente |
 | Instalação | CI validado | smoke do instalador em Windows CI; instalação no PC de utilizador por confirmar |
 | Build / pacote | CI validado | PyInstaller onedir, metadados Windows, ZIP, manifest e SHA-256 |
@@ -107,7 +107,7 @@ A prontidão 0.1.0 só é declarada quando os gates A–C estiverem satisfeitos,
 - [x] Publicação atómica sem sobrescrever; conflitos explícitos e ficheiros temporários limpos.
 - [x] Testes de regressão para nome, valores, preservação de ficheiro e limpeza de temporários.
 - [x] Mensagem de UI clarifica que guardar é operação local e não escreve na ECU.
-- [x] Windows CI #211: 93 testes PASS; build PyInstaller, startup smoke, ZIP, verificação independente e upload PASS.
+- [x] Windows CI #214 no head actual: 114 testes PASS, 14 warnings; build PyInstaller, startup smoke, ZIP, verificação independente e upload PASS.
 - [ ] Revisão/integração da PR #28 e aceitação interactiva no Windows de utilizador.
 
 A implementação está na branch `feat/map-editor-safe-save-20261129`, PR #28; não está na main. O CI confirma a construção e os testes, não a persistência no diretório de uma instalação protegida.
@@ -115,7 +115,7 @@ A implementação está na branch `feat/map-editor-safe-save-20261129`, PR #28; 
 ### Revalidação global — 29-11-2026
 
 - Branch principal confirmada dinamicamente: `main`; SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`.
-- Inventário de branches: 28 observadas.
+- Inventário de branches: 29 no total (main + 28 branches adicionais observadas).
 - PRs abertas: #24, #25, #26, #27 e #28; nenhuma foi integrada nesta execução.
 - Issues independentes abertas: 0.
 - Releases públicas: 0; a página de releases devolveu lista vazia. Tags não foram confirmadas nesta consulta.
@@ -123,9 +123,11 @@ A implementação está na branch `feat/map-editor-safe-save-20261129`, PR #28; 
 - PR #25: Windows CI #208 e Dependency Security Audit #1 SUCCESS; `pip-audit` não encontrou vulnerabilidades conhecidas nas dependências declaradas no head auditado.
 - PR #26: Windows CI #209 SUCCESS; teste adicional de retry do Scheduler.
 - PR #27: Windows CI #210 SUCCESS; 80 testes PASS; corrige `1e999`/`-1e999` no restauro. A main continua vulnerável a este caso até integração.
-- PR #28: Windows CI #211 SUCCESS; 93 testes PASS em 3,94 s, 14 warnings; PyInstaller, arranque empacotado, ZIP, verificação independente e upload PASS. Artefacto temporário ID `15287292100`; ZIP SHA-256 `407e3ffa167a5545da3b407576353e7df6fbeb9416d4c5cef13617d7b62b494a`; digest do artefacto `1c621f8ad65f3dc4acc408608f902609eeec4513d52bbb16437d52b50944c38b`.
+- PR #28: Windows CI #214 SUCCESS no head `d77720aadea24a79246ce7b7d03c06863e2dcae2`; 114 testes PASS em 3,57 s, 14 warnings; PyInstaller, arranque empacotado, ZIP, verificação independente e upload PASS. ZIP SHA-256 `59d0aa9bd75638b2120006c185bf414e946096daba5a7a74488fd0cbbd7e6561`; artefacto temporário ID `15291904428`, digest `f56e8bc71b83bfaa38cec3d8ef5adedd4c896fc1b5c67b50f218f6a2a2f086e4`, expira em 13-12-2026. Run #211 anterior passou com 93 testes no primeiro head.
 - O workflow da main continua em `windows-ci.yml` com actions v4/v5; a modernização Node 24 existe apenas na PR #25. O último estado de CI da main não foi confirmado pelo endpoint de runs associado a commits nesta consulta.
+- Não foram encontradas reviews humanas registadas nas PRs #24–#28 nesta revalidação.
 - `requirements.txt` contém ranges parcialmente abertos; não foi identificado lockfile completo.
+- `ECUManager.apply_profile()` apenas carrega o perfil, valida referências de mapas e regista uma mensagem de sucesso; não aplica dados a uma ECU. O nome/log devem ser clarificados antes de qualquer integração de hardware.
 
 ### Decisão arquitectural pendente — localização dos dados do utilizador
 
