@@ -9,7 +9,7 @@ Aplicação desktop Python para gestão visual de perfis de calibração automó
 - Modos Performance e Showcase.
 - Dashboard com telemetria simulada.
 - Gestor de perfis e mapas.
-- Editor de mapa numérico com validação.
+- Editor de mapa numérico com validação e gravação local de mapas sem sobrescrever ficheiros existentes.
 - Gráfico live com matplotlib.
 - Backup de perfis e rollback.
 - Scheduler com persistência validada e gestão de agendamentos simulados na GUI.
@@ -50,7 +50,7 @@ O build cria dist\ECUProTune\ECUProTune.exe e o pacote versionado em release\ECU
 - Histórico: CHANGELOG.md.
 - Roadmap global e critérios de prontidão: docs/PRODUCT_READINESS_ROADMAP.md.
 - Plano de aceitação manual no Windows: docs/ACCEPTANCE_TEST_WINDOWS.md.
-- Registo estruturado dos 14 testes manuais: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\record_windows_acceptance.ps1`.
+- Registo estruturado dos casos de aceitação manual: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\record_windows_acceptance.ps1`.
 - Validação do relatório e gate de aceitação: `scripts\\validate_windows_acceptance.ps1`.
 - Teste de integração PowerShell no Windows CI: `tests\\test_windows_acceptance_validator.ps1`.
 - Gate final de prontidão da release: `scripts\\check_release_readiness.ps1`.
@@ -70,4 +70,4 @@ O build cria dist\ECUProTune\ECUProTune.exe e o pacote versionado em release\ECU
 
 ## Segurança
 
-O software atual trabalha em modo de gestão/simulação. Não existe driver de escrita física nem rotina de flash. Qualquer futura integração de hardware deverá ser isolada, explicitamente validada e bloqueada por defeito.
+O software atual trabalha em modo de gestão/simulação. O botão Guardar mapa grava apenas um ficheiro JSON local validado e não comunica com a ECU. Não existe driver de escrita física nem rotina de flash. Qualquer futura integração de hardware deverá ser isolada, explicitamente validada e bloqueada por defeito.
