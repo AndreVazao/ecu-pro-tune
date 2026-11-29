@@ -1,3 +1,17 @@
+## 2026-11-29 — mapa local seguro e reavaliação global
+
+- Main revalidada: `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`; nenhuma alteração directa na main.
+- Inventário observado: 28 branches, PRs abertas #24–#28, 0 issues independentes abertas e 0 GitHub Releases publicadas.
+- PR #28 (`feat/map-editor-safe-save-20261129`) acrescenta o botão Guardar mapa, validação de dados, escrita temporária com fsync e publicação atómica sem sobrescrita.
+- Auditoria adicional encontrou nomes reservados do Windows (CON, PRN, AUX, NUL, COM/LPT e variantes com extensão); PR #28 agora rejeita esses nomes e testa também falsos positivos como COM10/CONSOLE.
+- README e roadmap clarificam que a operação guarda apenas JSON local e não escreve na ECU.
+- Windows CI #211 [46204919026](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46204919026): SUCCESS; 93 testes PASS em 3,94s, 14 warnings; instalador, Tk, PyInstaller, metadados, arranque empacotado, ZIP, verificação independente e upload PASS.
+- Artefacto temporário ID `15287292100`; ZIP SHA-256 `407e3ffa167a5545da3b407576353e7df6fbeb9416d4c5cef13617d7b62b494a`; digest do artefacto `1c621f8ad65f3dc4acc408608f902609eeec4513d52bbb16437d52b50944c38b`.
+- PR #28 continua aberta e draft; o CI é validação automatizada, não aceitação visual/manual em PC de utilizador.
+- Risco arquitectural identificado: `PROJECT_ROOT` deriva de `__file__`; em PyInstaller onedir, os directórios mutáveis podem ficar sob `_internal`. Não foi alterada a localização de dados. Proposta de separação para `%LOCALAPPDATA%\\ECUProTune` documentada no roadmap e aguarda aprovação por envolver migração/compatibilidade.
+- PRs #24–#27 também permanecem abertas; estados e evidências actualizados no roadmap. Nenhum merge, release ou teste em hardware foi executado.
+- Próxima frente independente: rever o ciclo de carregamento/listagem dos mapas e desenhar a estratégia de dados persistentes antes de expandir operações de escrita local.
+
 # ECU Pro Tune — Development Status
 
 ## 2026-11-26 — Scheduler GUI integrado
