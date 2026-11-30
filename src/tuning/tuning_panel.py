@@ -1,12 +1,14 @@
 from __future__ import annotations
 import random
 import tkinter as tk
+from tkinter import messagebox
 import ttkbootstrap as ttk
 from ttkbootstrap.constants import BOTH, LEFT, RIGHT, X
 
 from src.core.ecu_manager import ECUManager
 from src.core.profile_manager import ProfileManager
 from src.core.rollback_manager import RollbackManager
+from src.core.map_library import MapLibrary
 from src.tuning.live_graphs import LiveGraph
 from src.tuning.map_editor import MapEditor
 from src.utils.paths import MAPS_DIR
@@ -19,6 +21,7 @@ class TuningPanel(ttk.Frame):
         self.ecu = ECUManager()
         self.profiles = ProfileManager()
         self.rollback = RollbackManager()
+        self.map_library = MapLibrary()
         self.selected_profile = tk.StringVar()
         self.build()
 
@@ -31,6 +34,7 @@ class TuningPanel(ttk.Frame):
         ttk.Button(top, text="Atualizar", bootstyle="secondary", command=self.refresh_profiles).pack(side=LEFT, padx=5)
         ttk.Button(top, text="Carregar", bootstyle="info", command=self.load_profile).pack(side=LEFT, padx=5)
         ttk.Button(top, text="Backup", bootstyle="warning", command=self.backup_profile).pack(side=LEFT, padx=5)
+        ttk.Button(top, text="Biblioteca de mapas", bootstyle="success", command=self.open_map_library).pack(side=LEFT, padx=5)
 
         splitter = ttk.Panedwindow(self, orient="horizontal")
         splitter.pack(fill=BOTH, expand=True)
@@ -43,6 +47,41 @@ class TuningPanel(ttk.Frame):
         self.map_editor.pack(fill=BOTH, expand=True)
         self.graph = LiveGraph(right)
         self.refresh_profiles()
+
+    def open_map_library(self) -> None:
+        names = self.map_library.list_maps()
+        if not names:
+            messagebox.showinfo("Biblioteca de mapas", "Não existem mapas locais válidos.", parent=self)
+            return
+        dialog = tk.Toplevel(self)
+        dialog.title("Biblioteca de mapas locais")
+        dialog.transient(self.winfo_toplevel())
+        dialog.grab_set()
+        dialog.geometry("360x320")
+        ttk.Label(dialog, text="Selecciona um mapa local para carregar:").pack(fill=X, padx=10, pady=(10, 4))
+        listing = tk.Listbox(dialog, exportselection=False)
+        listing.pack(fill=BOTH, expand=True, padx=10, pady=5)
+        for name in names:
+            listing.insert("end", name)
+        listing.selection_set(0)
+        def load_selected() -> None:
+            selection = listing.curselection()
+            if not selection:
+                messagebox.showwarning("Biblioteca de mapas", "Selecciona um mapa.", parent=dialog)
+                return
+            name = names[selection[0]]
+            try:
+                values = self.map_library.load_map(name)
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("Carregar mapa", f"Não foi possível carregar '{name}':\n{exc}", parent=dialog)
+                return
+            self.map_editor.set_values(values)
+            self.log.info("Mapa local carregado no editor: %s (sem operação ECU)", name)
+            dialog.destroy()
+        footer = ttk.Frame(dialog)
+        footer.pack(fill=X, padx=10, pady=10)
+        ttk.Button(footer, text="Carregar no editor", bootstyle="success", command=load_selected).pack(side=LEFT)
+        ttk.Button(footer, text="Cancelar", bootstyle="secondary", command=dialog.destroy).pack(side=RIGHT)
 
     def refresh_profiles(self) -> None:
         profiles = self.profiles.list_config_profiles()
