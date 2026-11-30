@@ -154,8 +154,8 @@ Proposta para avaliação, não implementada: separar recursos de demonstração
 - PR #25: Windows CI #208 SUCCESS; Dependency Security Audit #1 SUCCESS; `pip-audit --strict` reportou `No known vulnerabilities found` para as dependências declaradas naquele head.
 - PR #26: Windows CI #209 SUCCESS; 79 testes PASS.
 - PR #27: Windows CI #210 SUCCESS; 80 testes PASS. A correcção do overflow JSON ainda não está na main.
-- PR #28: Windows CI #216 SUCCESS; 114 testes PASS, build e pacote PASS. A gravação local de mapas ainda não está na main.
-- PR #29: Windows CI #217 SUCCESS; 79 testes PASS. A mensagem enganadora de `apply_profile()` foi corrigida no branch, não na main. A actualização documental posterior está a ser revalidada no run #219.
+- PR #28: Windows CI #216 SUCCESS no head funcional; 114 testes PASS. O head documental `821805de20e7ca7742d6d19b446c53e584a9441d` foi validado no Windows CI [#220](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46344486907): SUCCESS, 114 testes PASS, 14 warnings em 3,99 s; build, EXE, ZIP, verificação independente e upload PASS. A gravação local de mapas ainda não está na main.
+- PR #29: Windows CI #217 SUCCESS; 79 testes PASS. A mensagem enganadora de `apply_profile()` foi corrigida no branch, não na main. O head documental `5a26c0890796d8ff1e8ed91cdad60a41a68e163a` passou no Windows CI [#219](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46344281152): SUCCESS, 79 testes PASS, 14 warnings em 4,38 s; build e pacote PASS.
 - PR #30: Windows CI #218 SUCCESS; 81 testes PASS, 14 warnings; instalador, Tk, PyInstaller, arranque empacotado, ZIP, verificação independente e upload PASS. A gravação de perfis usa temporário único, `flush/fsync`, substituição atómica e limpeza em falhas.
 - As PRs #24–#30 permanecem abertas; não há reviews humanas registadas nesta revalidação. Nenhuma foi integrada.
 
