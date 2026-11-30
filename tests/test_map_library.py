@@ -52,3 +52,13 @@ def test_load_map_does_not_change_source_file(tmp_path: Path) -> None:
     (tmp_path / "safe.json").write_text(original, encoding="utf-8")
     assert MapLibrary(tmp_path).load_map("safe") == [4.0, 5.0]
     assert (tmp_path / "safe.json").read_text(encoding="utf-8") == original
+
+
+def test_save_list_load_roundtrip_uses_map_editor_safe_save(tmp_path: Path) -> None:
+    from src.tuning.map_editor import MapEditor
+
+    MapEditor.save_values([0.0, 3.25, -7.5], "roundtrip", tmp_path)
+    library = MapLibrary(tmp_path)
+
+    assert library.list_maps() == ["roundtrip"]
+    assert library.load_map("roundtrip") == [0.0, 3.25, -7.5]
