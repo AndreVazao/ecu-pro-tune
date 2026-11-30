@@ -135,3 +135,43 @@ A implementação está na branch `feat/map-editor-safe-save-20261129`, PR #28; 
 `src/utils/paths.py` deriva `PROJECT_ROOT` de `__file__` e coloca `CONFIGS_DIR`, `MAPS_DIR`, `BACKUPS_DIR` e `RUNTIME_DIR` debaixo dessa raiz. No pacote PyInstaller onedir, `__file__` pode resolver para a árvore interna da aplicação (`_internal`). Ainda não existe evidência de aceitação que confirme escrita persistente em instalação protegida, nem que os dados sobrevivam à substituição/actualização do pacote.
 
 Proposta para avaliação, não implementada: separar recursos de demonstração/read-only dos dados do utilizador e guardar os dados mutáveis numa localização de utilizador, por exemplo `%LOCALAPPDATA%\\ECUProTune`, com migração compatível e cópia de segurança. Esta alteração muda a localização dos dados existentes; exige decisão/aprovação e plano de migração antes de qualquer implementação. Até lá, a PR #28 grava em `MAPS_DIR` actual e esta limitação permanece aberta.
+
+## Revalidação global — 30-11-2026
+
+### Estado do repositório
+
+- Branch principal/default confirmada: `main`; SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`.
+- Inventário revalidado: 31 branches no total (incluindo main), 7 PRs abertas (#24–#30), 0 issues independentes abertas e 0 GitHub Releases publicadas.
+- `main` devolve `protected=false`; endpoint de regras devolveu lista vazia. Não há proteção de branch nem ruleset activo confirmado. Nenhuma configuração foi alterada.
+- O workflow presente na main é `.github/workflows/windows-ci.yml`; a auditoria de dependências e Dependabot estão propostas na PR #25, ainda não integradas.
+- `requirements.txt` mantém intervalos parcialmente abertos; não foi identificado lockfile completo.
+- A página de Releases devolveu lista vazia. Tags não foram confirmadas nesta ronda.
+
+### CI e PRs revalidadas
+
+- Main SHA `574813fb`: Windows CI run [#200](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/45761769528) **SUCCESS**, 78 testes PASS, 14 warnings; build, EXE, ZIP, verificação independente e artefacto PASS.
+- PR #24: Windows CI #207 SUCCESS; 78 testes PASS. O caso 15 continua a exigir aceitação manual real.
+- PR #25: Windows CI #208 SUCCESS; Dependency Security Audit #1 SUCCESS; `pip-audit --strict` reportou `No known vulnerabilities found` para as dependências declaradas naquele head.
+- PR #26: Windows CI #209 SUCCESS; 79 testes PASS.
+- PR #27: Windows CI #210 SUCCESS; 80 testes PASS. A correcção do overflow JSON ainda não está na main.
+- PR #28: Windows CI #216 SUCCESS; 114 testes PASS, build e pacote PASS. A gravação local de mapas ainda não está na main.
+- PR #29: Windows CI #217 SUCCESS; 79 testes PASS. A mensagem enganadora de `apply_profile()` foi corrigida no branch, não na main. A actualização documental posterior está a ser revalidada no run #219.
+- PR #30: Windows CI #218 SUCCESS; 81 testes PASS, 14 warnings; instalador, Tk, PyInstaller, arranque empacotado, ZIP, verificação independente e upload PASS. A gravação de perfis usa temporário único, `flush/fsync`, substituição atómica e limpeza em falhas.
+- As PRs #24–#30 permanecem abertas; não há reviews humanas registadas nesta revalidação. Nenhuma foi integrada.
+
+### Riscos e decisões
+
+- **Falha confirmada na main:** `RollbackManager.restore_backup()` ainda aceita overflow numérico como `1e999`; PR #27 corrige o parser, mas aguarda integração.
+- **Semântica enganadora na main:** `ECUManager.apply_profile()` ainda regista "Profile applied successfully", embora apenas valide referências locais; PR #29 corrige a mensagem, mas aguarda integração.
+- **Persistência do instalador:** `PROJECT_ROOT` deriva de `__file__`; em PyInstaller onedir, dados mutáveis podem ficar sob a árvore interna. A migração para `%LOCALAPPDATA%\\ECUProTune` continua proposta, sem alteração de caminhos, à espera de plano de compatibilidade e aprovação.
+- A PR #28 grava mapas localmente sem sobrescrita; ainda falta listar/carregar mapas guardados na GUI.
+- A aceitação manual Windows continua pendente: 14 casos na main; PR #24 propõe 15. Não existe relatório real 14/14 ou 15/15 PASS.
+- Não existe release pública; artefactos CI são temporários e não equivalem a instalação aceite no PC do utilizador.
+
+### Próximas frentes
+
+1. Reconciliar as PRs de integridade e semântica (#27 e #29) antes de qualquer release.
+2. Concluir o fluxo de biblioteca de mapas (listar/carregar) sem migrar armazenamento.
+3. Preparar plano de dados persistentes/actualização para Windows e aguardar aprovação antes de alterar caminhos.
+4. Obter aceitação manual real no Windows com o número de casos aprovado.
+5. Manter hardware, firmware, flashing e escrita ECU fora do âmbito desta versão.
