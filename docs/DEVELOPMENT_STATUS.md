@@ -1,3 +1,14 @@
+## 2026-11-29 — clarificação da validação de perfis
+
+- Nova frente independente: `fix/profile-validation-semantics-20261129`, baseada na main `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`.
+- `ECUManager.apply_profile()` apenas carrega o perfil e valida referências locais a mapas; não aplica calibração nem comunica com ECU.
+- Corrigida a mensagem de log para `Profile validated locally; no ECU operation performed`, removendo a falsa indicação de aplicação física.
+- Acrescentado teste de regressão que verifica o resultado e a mensagem inequívoca de validação local.
+- Compatibilidade preservada: nome do método e retorno existentes mantêm-se nesta alteração; não há integração de hardware.
+- Windows CI run [#217](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46287004210): **SUCCESS** no head `037f5f4f5a1677575eda32772c1e677a485577bb`.
+- Pytest: **79 passed, 14 warnings**, em 5,28 s; installer smoke, imports, construção Tk, PyInstaller, metadados EXE, arranque empacotado, ZIP, verificação independente e upload: PASS.
+- PR #29 criada e aberta para revisão; não integrada. A validação continua exclusivamente local/simulada, sem comunicação ou escrita ECU.
+
 # ECU Pro Tune — Development Status
 
 ## 2026-11-26 — Scheduler GUI integrado
