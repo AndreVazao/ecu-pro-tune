@@ -1,3 +1,12 @@
+## 2026-11-30 — biblioteca local de mapas (PR stacked sobre #28)
+
+- Branch `feat/map-library-list-load-20261130`, baseada no head da PR #28 (`feat/map-editor-safe-save-20261129`) para incluir o botão Guardar mapa necessário ao fluxo completo.
+- Serviço `src/core/map_library.py`: listagem de ficheiros JSON com nomes válidos; carregamento usando parser JSON estrito; valida formato `{"values":[...]}`, finitude numérica e intervalo -100..100; rejeita nomes inseguros e ficheiros ausentes.
+- GUI TuningPanel: botão Biblioteca de mapas locais, diálogo de selecção e carregamento para o editor; feedback e logging deixam claro que é apenas local.
+- MapEditor: método `set_values` para carregar dados no editor.
+- Testes `tests/test_map_library.py`: listagem/sort, leitura numérica, formato inválido, constantes não finitas/overflow, range, nome inseguro, ficheiro inexistente e imutabilidade do source.
+- PR será stacked e terá base branch #28; não pode ser integrada em main independentemente de #28 sem primeiro resolver a dependência.
+- CI Windows ainda pendente no momento deste checkpoint; nenhum resultado local foi executado.
 ## 2026-11-29 — revalidação da main e CI #200
 
 - Main/default branch confirmada: `main`, SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`.
