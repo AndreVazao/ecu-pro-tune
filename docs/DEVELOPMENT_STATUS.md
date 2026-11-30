@@ -1,3 +1,39 @@
+## 2026-11-29 — revalidação da main e CI #200
+
+- Main/default branch confirmada: `main`, SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`.
+- Windows CI push run #200 [45761769528](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/45761769528): **SUCCESS**; **78 passed, 14 warnings** em 4,45 s.
+- Installer smoke, imports, construção Tk/dashboard/Scheduler, PyInstaller, metadados EXE, arranque empacotado, ZIP, verificação independente e upload: PASS.
+- ZIP SHA-256: `fb8f904bf5b30bd62a5f2c0b76870ede1ea2406e75b9ae1010112292d6c1917b`.
+- Artefacto temporário ID `15089144559`, digest `5a24ae613064768531b82d09d4a880d46d3766ec3cec81928dd0ef75c7045800`, expira em 10-12-2026.
+- O CI da main é de 26-11-2026 e valida o SHA actual da main; não valida as PRs abertas #24–#28.
+- O workflow da main ainda usa actions v4/v5 e emite aviso de depreciação Node 20. A modernização para Node 24 está na PR #25, ainda não integrada.
+
+## 2026-11-29 02:45 UTC — CI final da gravação local de mapas
+
+- PR #28 head: `d77720aadea24a79246ce7b7d03c06863e2dcae2`.
+- Windows CI #214 [46217093533](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46217093533): **SUCCESS**; **114 passed, 14 warnings** em 3,57 s.
+- Validador PowerShell, installer smoke, imports, construção Tk, PyInstaller, metadados EXE, arranque empacotado, ZIP, verificação independente e upload: PASS.
+- ZIP SHA-256: `59d0aa9bd75638b2120006c185bf414e946096daba5a7a74488fd0cbbd7e6561`.
+- Artefacto temporário ID `15291904428`, digest `f56e8bc71b83bfaa38cec3d8ef5adedd4c896fc1b5c67b50f218f6a2a2f086e4`, expira em 13-12-2026.
+- Os novos testes rejeitam nomes reservados do Windows e confirmam que nomes semelhantes mas válidos continuam aceites.
+- PR #28 permanece draft e não integrada. A aceitação interactiva no PC do utilizador não foi executada.
+- O roadmap regista 29 branches observadas (main + 28), cinco PRs abertas (#24–#28), zero issues independentes abertas e zero releases públicas.
+- Decisão pendente: separar recursos empacotados de dados persistentes do utilizador. Não migrar caminhos para AppData sem aprovação e plano de compatibilidade.
+
+## 2026-11-29 — mapa local seguro e reavaliação global
+
+- Main revalidada: `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`; nenhuma alteração directa na main.
+- Inventário observado: 28 branches, PRs abertas #24–#28, 0 issues independentes abertas e 0 GitHub Releases publicadas.
+- PR #28 (`feat/map-editor-safe-save-20261129`) acrescenta o botão Guardar mapa, validação de dados, escrita temporária com fsync e publicação atómica sem sobrescrita.
+- Auditoria adicional encontrou nomes reservados do Windows (CON, PRN, AUX, NUL, COM/LPT e variantes com extensão); PR #28 agora rejeita esses nomes e testa também falsos positivos como COM10/CONSOLE.
+- README e roadmap clarificam que a operação guarda apenas JSON local e não escreve na ECU.
+- Windows CI #211 [46204919026](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46204919026): SUCCESS; 93 testes PASS em 3,94s, 14 warnings; instalador, Tk, PyInstaller, metadados, arranque empacotado, ZIP, verificação independente e upload PASS.
+- Artefacto temporário ID `15287292100`; ZIP SHA-256 `407e3ffa167a5545da3b407576353e7df6fbeb9416d4c5cef13617d7b62b494a`; digest do artefacto `1c621f8ad65f3dc4acc408608f902609eeec4513d52bbb16437d52b50944c38b`.
+- PR #28 continua aberta e draft; o CI é validação automatizada, não aceitação visual/manual em PC de utilizador.
+- Risco arquitectural identificado: `PROJECT_ROOT` deriva de `__file__`; em PyInstaller onedir, os directórios mutáveis podem ficar sob `_internal`. Não foi alterada a localização de dados. Proposta de separação para `%LOCALAPPDATA%\\ECUProTune` documentada no roadmap e aguarda aprovação por envolver migração/compatibilidade.
+- PRs #24–#27 também permanecem abertas; estados e evidências actualizados no roadmap. Nenhum merge, release ou teste em hardware foi executado.
+- Próxima frente independente: rever o ciclo de carregamento/listagem dos mapas e desenhar a estratégia de dados persistentes antes de expandir operações de escrita local.
+
 # ECU Pro Tune — Development Status
 
 ## 2026-11-26 — Scheduler GUI integrado
