@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -44,12 +46,43 @@ class ProfileManager:
         if not isinstance(data, dict):
             raise TypeError("Os dados do perfil têm de ser um objeto.")
         target = self._profile_path(name, self.base_dir)
-        temporary = target.with_suffix(target.suffix + ".tmp")
-        temporary.write_text(
-            json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False),
-            encoding="utf-8",
+        serialized = json.dumps(
+            data,
+            indent=2,
+            ensure_ascii=False,
+            allow_nan=False,
         )
-        temporary.replace(target)
+
+        temporary: Path | None = None
+        try:
+            # Create a unique temporary file in the destination directory so
+            # concurrent saves never share a fixed ".tmp" path.
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                newline="\n",
+                prefix=f".{target.name}.",
+                suffix=".tmp",
+                dir=target.parent,
+                delete=False,
+            ) as stream:
+                temporary = Path(stream.name)
+                stream.write(serialized)
+                stream.flush()
+                os.fsync(stream.fileno())
+
+            # The temporary file is closed before replacement for Windows.
+            # os.replace via Path.replace is atomic on the same filesystem.
+            temporary.replace(target)
+            temporary = None
+        finally:
+            if temporary is not None:
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    # Preserve the original write/replace exception.
+                    pass
+
         return target
 
     def load_saved_profile(self, name: str) -> dict[str, Any] | None:
