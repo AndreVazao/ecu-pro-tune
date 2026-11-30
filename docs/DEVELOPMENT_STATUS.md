@@ -5,7 +5,9 @@
 - Corrigida a mensagem de log para `Profile validated locally; no ECU operation performed`, removendo a falsa indicação de aplicação física.
 - Acrescentado teste de regressão que verifica o resultado e a mensagem inequívoca de validação local.
 - Compatibilidade preservada: nome do método e retorno existentes mantêm-se nesta alteração; não há integração de hardware.
-- CI Windows ainda por executar/concluir. PR ainda não criada neste checkpoint.
+- Windows CI run [#217](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46287004210): **SUCCESS** no head `037f5f4f5a1677575eda32772c1e677a485577bb`.
+- Pytest: **79 passed, 14 warnings**, em 5,28 s; installer smoke, imports, construção Tk, PyInstaller, metadados EXE, arranque empacotado, ZIP, verificação independente e upload: PASS.
+- PR #29 criada e aberta para revisão; não integrada. A validação continua exclusivamente local/simulada, sem comunicação ou escrita ECU.
 
 # ECU Pro Tune — Development Status
 
