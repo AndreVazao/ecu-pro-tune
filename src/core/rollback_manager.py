@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -34,12 +36,12 @@ class RollbackManager:
     @staticmethod
     def _next_backup_path(profile_filename: str, timestamp: str) -> Path:
         first = BACKUPS_DIR / f"{profile_filename}_{timestamp}.bak.json"
-        if not first.exists():
+        if not first.exists() and not first.is_symlink():
             return first
 
         for sequence in range(1, 1000):
             candidate = BACKUPS_DIR / f"{profile_filename}_{timestamp}_{sequence:03d}.bak.json"
-            if not candidate.exists():
+            if not candidate.exists() and not candidate.is_symlink():
                 return candidate
 
         raise RuntimeError("Limite de backups no mesmo segundo excedido.")
@@ -52,15 +54,40 @@ class RollbackManager:
             return None
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        dst = self._next_backup_path(profile_filename, timestamp)
-        temporary = dst.with_suffix(dst.suffix + ".tmp")
+        temporary: Path | None = None
         try:
-            temporary.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
-            temporary.replace(dst)
+            # Snapshot the source bytes before creating the temporary file. The
+            # profile writer publishes replacements atomically, so this reads a
+            # complete old or new version rather than a partially written one.
+            source_bytes = src.read_bytes()
+            with tempfile.NamedTemporaryFile(
+                mode="wb",
+                dir=BACKUPS_DIR,
+                prefix=".ecu-backup-",
+                suffix=".tmp",
+                delete=False,
+            ) as handle:
+                handle.write(source_bytes)
+                handle.flush()
+                os.fsync(handle.fileno())
+                temporary = Path(handle.name)
+
+            # Publish by hard-linking the complete temporary file. This is
+            # atomic and refuses to overwrite an existing backup. If another
+            # writer claims the candidate between selection and publication,
+            # choose the next available suffix and retry.
+            for _ in range(1000):
+                dst = self._next_backup_path(profile_filename, timestamp)
+                try:
+                    os.link(temporary, dst)
+                except FileExistsError:
+                    continue
+                return dst
+
+            raise RuntimeError("Limite de backups concorrentes excedido.")
         finally:
-            if temporary.exists():
-                temporary.unlink()
-        return dst
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
 
     def list_backups(self) -> list[str]:
         return sorted(
