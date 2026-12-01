@@ -95,15 +95,20 @@ class TuningPanel(ttk.Frame):
             return
         try:
             self.ecu.load_profile(name)
-            arrays = self.ecu.list_numeric_arrays(name)
-            self.log.info("Perfil carregado: %s", name)
+            map_filename, arrays = self.ecu.resolve_profile_map(name)
+            if len(arrays) != 1:
+                raise ValueError(
+                    f"O mapa '{map_filename}' contém {len(arrays)} tabelas numéricas; "
+                    "a selecção da tabela ainda não está definida no perfil."
+                )
+            map_values = next(iter(arrays.values()))
+            self.map_editor.set_values(map_values)
+            self.log.info(
+                "Perfil carregado localmente: %s; mapa: %s (sem operação ECU)",
+                name,
+                map_filename,
+            )
             self.sound.play_profile_load()
-            if arrays:
-                first = next(iter(arrays.values()))
-                self.map_editor.new_map(len(first))
-                for entry, value in zip(self.map_editor.entries, first):
-                    entry.delete(0, "end")
-                    entry.insert(0, str(value))
             for _ in range(12):
                 self.graph.update(random.uniform(0, 100))
         except Exception as exc:
