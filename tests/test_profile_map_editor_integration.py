@@ -16,10 +16,10 @@ def configure_paths(tmp_path, monkeypatch):
     return configs, maps
 
 
-def test_profile_map_resolution_returns_only_explicit_map(tmp_path, monkeypatch):
+def test_profile_map_resolution_uses_explicit_map_field_only(tmp_path, monkeypatch):
     configs, maps = configure_paths(tmp_path, monkeypatch)
     (configs / "stage.json").write_text(
-        json.dumps({"Profile_Name": "Stage", "boost_target": 1.2, "map": "stage.json"}),
+        json.dumps({"Profile_Name": "Stage", "extra_json": "other.json", "map": "stage.json"}),
         encoding="utf-8",
     )
     (maps / "stage.json").write_text(
@@ -49,13 +49,14 @@ def test_profile_map_resolution_rejects_multiple_table_arrays(tmp_path, monkeypa
     "profile",
     [
         {"Profile_Name": "Missing"},
-        {"Profile_Name": "Ambiguous", "fuel": "fuel.json", "ignition": "ignition.json"},
+        {"Profile_Name": "Invalid", "map": "../escape.json"},
+        {"Profile_Name": "InvalidType", "map": 123},
     ],
 )
-def test_profile_map_resolution_rejects_missing_or_ambiguous_association(
+def test_profile_map_resolution_rejects_missing_or_invalid_reference(
     tmp_path, monkeypatch, profile
 ):
     configs, _ = configure_paths(tmp_path, monkeypatch)
     (configs / "stage.json").write_text(json.dumps(profile), encoding="utf-8")
-    with pytest.raises(ValueError, match="exatamente um mapa"):
+    with pytest.raises(ValueError, match="referência explícita|Referência de mapa inválida"):
         ECUManager().resolve_profile_map("stage.json")
