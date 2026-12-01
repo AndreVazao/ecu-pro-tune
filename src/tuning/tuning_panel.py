@@ -114,6 +114,11 @@ class TuningPanel(ttk.Frame):
         except Exception as exc:
             self.log.exception("Erro a carregar perfil: %s", exc)
             self.sound.play_error()
+            messagebox.showerror(
+                "Carregar perfil",
+                f"Não foi possível carregar o perfil localmente:\\n{exc}",
+                parent=self,
+            )
 
     def backup_profile(self) -> None:
         name = self.selected_profile.get()
