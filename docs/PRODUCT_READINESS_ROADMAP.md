@@ -96,3 +96,18 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 ## Regra de conclusão
 
 A prontidão 0.1.0 só é declarada quando os gates A–C estiverem satisfeitos, a aceitação manual real for 14/14 PASS, o relatório tiver evidência e o pacote/version/hash corresponderem. CI verde, preview, artefacto temporário ou testes sintéticos, isoladamente, não equivalem a release aceite. Não publicar tag/release nem iniciar hardware sem aprovação explícita.
+
+
+## 2026-12-01 — reauditoria global e backup atómico (branch independente)
+
+- Main/default branch confirmada dinamicamente: `main`, SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`.
+- Branches observadas: 34 no total, incluindo main. PRs abertas: #24–#30, #32 e #33 (9 abertas); #31 está fechada e foi supersedida por #32. Issues independentes abertas: 0. Releases públicas: 0. A listagem de tags não ficou confirmada.
+- Main Windows CI #200: SUCCESS, 78 testes. Workflow principal continua em actions/checkout@v4 e setup-python@v5; modernização Node 24/auditoria continua na PR #25, ainda não integrada.
+- PR #28: Windows CI #221 revalidado como SUCCESS; 114 testes e build/package gates passaram no head documental. PR #32 (#28-stack) e PR #33 (resolver de referências) são novas frentes de mapas, ambas ainda sem revisão humana confirmada e sem CI final observado nesta auditoria.
+- PRs #24–#30 mantêm CI comprovado nos heads documentados; nenhuma foi integrada durante esta execução.
+- Falha adicional confirmada na main: `RollbackManager.backup_profile()` usa temporário fixo e `replace`, enquanto o nome de destino é seleccionado por verificação `exists()` não atómica. Gravações concorrentes no mesmo segundo podem disputar temporário/destino e existe risco de sobrescrever backup.
+- Correcção proposta na branch `fix/rollback-backup-atomic-publish-20261201`: snapshot de bytes, temporário exclusivo, flush/fsync, publicação hard-link create-if-absent com retry de colisões e limpeza. Não altera restauro, caminhos de dados nem conteúdo de perfis.
+- Testes novos: publicação concorrente, colisão simulada e limpeza quando a publicação falha. A validação está pendente de CI Windows; não houve teste local nesta execução.
+- Segurança: apenas dados locais em fixtures/tmp; nenhuma operação ECU/hardware. Não foram alterados main, permissões, proteções, releases ou dados do utilizador.
+- Riscos e decisões em aberto: persistência mutável ainda deriva de PROJECT_ROOT; proposta de migração para %LOCALAPPDATA% aguarda aprovação e plano compatível. Aceitação manual Windows continua pendente; CI não substitui instalação/uso real.
+- Próximas frentes: completar CI e revisão da correcção de backups; reconciliar PRs #28/#32/#33 (evitar merges de branches stacked sem rebase/reconcilição); avançar depois para UX de associação explícita perfil↔mapa, sem introduzir escrita ECU.
