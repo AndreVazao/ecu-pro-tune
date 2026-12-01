@@ -93,6 +93,39 @@ class ECUManager:
         self.logger.info("Profile applied successfully: %s", profile_filename)
         return True, []
 
+    def resolve_profile_map(self, profile_filename: str) -> tuple[str, dict[str, list[float]]]:
+        """Resolve exactly one explicit JSON map reference from a profile."""
+        profile = self.load_profile(profile_filename)
+        references = [
+            (key, value)
+            for key, value in profile.items()
+            if key != "Profile_Name"
+            and isinstance(value, str)
+            and value.endswith(".json")
+        ]
+        if len(references) != 1:
+            raise ValueError(
+                "O perfil deve referenciar exatamente um mapa JSON; "
+                f"foram encontrados {len(references)}."
+            )
+        _, filename = references[0]
+        map_path = self._map_path(filename)
+        if map_path is None:
+            raise ValueError(f"Referência de mapa inválida: {filename}")
+        if not map_path.is_file():
+            raise FileNotFoundError(f"Mapa não encontrado: {filename}")
+        map_data = strict_json_loads(map_path.read_text(encoding="utf-8"))
+        if not isinstance(map_data, dict):
+            raise ValueError("O mapa não contém um objeto JSON.")
+        arrays = {
+            key: values
+            for key, values in map_data.items()
+            if self._finite_numeric_array(values)
+        }
+        if not arrays:
+            raise ValueError("O mapa não contém arrays numéricos válidos.")
+        return filename, arrays
+
     def list_numeric_arrays(self, profile_filename: str) -> dict[str, list[float]]:
         profile = self.load_profile(profile_filename)
         arrays: dict[str, list[float]] = {}
