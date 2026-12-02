@@ -48,7 +48,7 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 - Rulesets: lista vazia. A leitura da branch protection de `main` devolveu HTTP 403 por permissões da integração; a protecção formal não pode ser confirmada.
 - PR #32: head `4d4480b7383e138765a51615df2fccc0b80912ab`, push CI #222 [46356386958](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46356386958) SUCCESS; stacked sobre #28.
 - PR #34: head `c20697094c5dc03071b8753e345b0161da9b7c87`, PR CI #225 [46564140715](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46564140715) SUCCESS; aberta e não integrada.
-- PR #35: head `6a2eb53f3dc9e7a4acd7c112481962ebdc98d04a`, push CI #234 [46763920143](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46763920143) SUCCESS; draft e stacked sobre #32. A descrição da PR ainda indica CI pendente e precisa de reconciliação.
+- PR #35: head `6a2eb53f3dc9e7a4acd7c112481962ebdc98d04a`, push CI #234 [46763920143](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46763920143) SUCCESS; draft e stacked sobre #32. A descrição da PR foi reconciliada em 02-12-2026 para registar o run #234 SUCCESS.
 - Nova frente independente: `fix/numeric-editor-reject-nonfinite-20261202`. A correcção de `clamp()`/validação de valores não finitos e os testes de regressão estão implementados nesta branch; aguardam CI. Não fazem parte da main.
 
 
