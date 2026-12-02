@@ -331,3 +331,13 @@ A aplicação atual é gestão, visualização e simulação. Não existe driver
 - Windows CI #236 [46797668878](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46797668878): **SUCCESS** no head `e2bb13cf06ebd1b519954b13bbd6bcf9484af41f`; **87 passed, 14 warnings** em 4,13 s. `pip check`, `compileall`, PowerShell acceptance validator, installer smoke, imports, construção Tk, PyInstaller, metadados EXE, arranque empacotado, ZIP, verificação independente e upload: PASS. ZIP SHA-256 `8b67924c00eedc641dfa005dc362f591b3ad127eaba25732c2c80ef4d341d04b`; artefacto temporário [#15563604081](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46797668878/artifacts/15563604081), 53.183.192 bytes, digest `ffdfe8e8b12eaa6f395a6cef2d91f2e0630e7405c300b4a6e384b38b124b10c7`.
 - A alteração permanece apenas na branch de trabalho; main não foi modificada. Sem ECU, hardware, flashing ou calibração física.
 - Reconciliação adicional desta auditoria: descrição da PR #32 actualizada com o push CI #222 SUCCESS; descrição da PR #35 actualizada com o push CI #234 SUCCESS; PR #34 actualizada com o PR CI #225 SUCCESS no head final. Todas permanecem abertas e sem merge.
+
+## 2026-12-02 — revalidação final da documentação da PR #36
+
+- A contagem inicial da missão foi corrigida: 36 branches e 11 PRs abertas antes da nova frente; após criar a branch/PR #36, 37 branches e 12 PRs abertas. Não existem issues independentes abertas nem GitHub Releases.
+- A metadata da branch `main` confirma `protected=false`; rulesets vazios. O endpoint detalhado de branch protection devolveu 403 por permissões da integração. Nenhuma protecção foi alterada.
+- PR #32/#35/#34: descrições reconciliadas com os resultados CI #222/#234/#225, respectivamente; continuam abertas e sem merge.
+- PR #36: head documental anterior `d9997756611f73fc83e874987e7e7c7fe4b3f4d4`; Windows CI #237 [46798058914](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46798058914) **SUCCESS**, 87 testes PASS, 14 warnings, 4,24 s; build, EXE, startup, ZIP, verificação independente e upload PASS. SHA-256 do ZIP `d06e2a2f7e1217a2168aa1572abc85eeb2de96fc27009e4a1e5f87126fcee328`; artefacto temporário #15564338382, 53.180.891 bytes.
+- O CI #236 também passou no código da correcção (87 testes PASS, 14 warnings, 4,13 s). O #237 revalidou a actualização documental anterior.
+- O Windows CI ainda emite aviso Node.js 20 para actions v4/v5/v4; PR #25 propõe a modernização Node 24 e pip-audit, ainda não integrada.
+- A revisão humana da PR #36 permanece pendente. Não houve merge, release, instalação no PC do utilizador ou validação em hardware real.
