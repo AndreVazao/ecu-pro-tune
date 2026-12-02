@@ -1,10 +1,9 @@
 # ECU Pro Tune — Roadmap global de prontidão
 
-**Auditoria:** 26-11-2026 (UTC)  
+**Auditoria mais recente:** 02-12-2026 (UTC)  
 **Repositório:** [AndreVazao/ecu-pro-tune](https://github.com/AndreVazao/ecu-pro-tune)  
 **Branch principal confirmada:** `main`  
-**SHA da main no início da auditoria:** `d0eb6b2a0c6a2ddc468ddf8b911bc626ac0d5da2`  
-**SHA atual após PR #23:** `6670fd2e4b89303927fb0b1915b919f54e3f298c`  
+**SHA da main nesta revalidação:** `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`  
 **Versão declarada:** 0.1.0
 
 Este documento acompanha o produto completo, não apenas uma PR ou branch. Os estados são baseados em código, documentação, API do GitHub e resultados de CI observados. «Implementado» não significa aceitação manual nem validação em ECU.
@@ -18,10 +17,11 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 | GUI desktop | Implementada | ttkbootstrap/Tk; CI constrói o dashboard; falta aceitação interativa em Windows de utilizador |
 | Performance / Showcase | Implementados | Modos presentes na seleção e dashboard |
 | Dashboard | Simulação local | RPM e load em séries distintas com escalas explícitas; janela nominal 36 s; sem telemetria real |
-| Perfis e mapas | Implementados | JSON, editor numérico, validação e carregamento; validação manual pendente |
-| Backup / rollback | Implementados | cópia/restauro, nomes seguros, backup sem sobrescrever no mesmo segundo e testes de backup corrompido |
-| Scheduler | Core + GUI simulada | Gestão de agendamentos na GUI: listar, criar, atualizar e cancelar; callbacks apenas simulados, sem escrita ECU |
-| Logs | Implementados | Rotação UTF-8; falhas de callback/storage do Scheduler registadas com traceback e retry pendente |
+| Perfis e mapas | Parcialmente implementados | Config JSON, editor e carregamento local; biblioteca de mapas e associação explícita perfil→mapa aguardam o stack #28/#32/#33/#35; aceitação manual pendente |
+| Validação de entrada numérica | Correção em PR #36 | Rejeição de NaN/±Infinity e inteiros fora da representação finita; CI #236/#237 PASS (87 testes), ainda não integrada |
+| Backup / rollback | Parcialmente implementados | Operações locais existentes; strict overflow no restauro (#27), gravação atómica de perfis (#30) e publicação atómica de backups (#34) aguardam integração |
+| Scheduler | Core + GUI simulada | Listar, criar, actualizar a listagem e cancelar; não existe edição de agendamentos; callbacks apenas simulados, sem escrita ECU |
+| Logs | Implementados | Rotação UTF-8; falhas de callback/storage do Scheduler registadas com traceback; callbacks falhados permanecem pendentes para nova tentativa |
 | Instalação | CI validado | smoke do instalador em Windows CI; instalação no PC de utilizador por confirmar |
 | Build / pacote | CI validado | PyInstaller onedir, metadados Windows, ZIP, manifest e SHA-256 |
 | Aceitação manual | PENDENTE | 14 casos; não existe relatório de aceitação real 14/14 PASS no repositório |
@@ -40,7 +40,24 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 
 ## Evidência GitHub desta auditoria
 
-- Main atual: `6670fd2e4b89303927fb0b1915b919f54e3f298c` após integração de PR #23 em 26-11-2026.
+### Revalidação global — 02-12-2026
+
+- Main/default branch confirmada: `main`, SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`; último commit observado em 26-11-2026.
+- No início da missão: 36 branches, 11 PRs abertas (#24–#30 e #32–#35), zero issues independentes abertas e zero GitHub Releases.
+- Após abertura da PR #36 nesta execução, o inventário passou para 37 branches e 12 PRs abertas; a listagem de branches foi paginada até cursor vazio.
+- A main contém um workflow em `.github/workflows/windows-ci.yml`; push CI #200 [45761769528](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/45761769528) SUCCESS. O endpoint de combined commit status não devolveu entradas.
+- O run #236/#237 registou aviso de descontinuação Node.js 20 para `actions/checkout@v4`, `actions/setup-python@v5` e `actions/upload-artifact@v4`. A modernização Node 24 e a auditoria `pip-audit` propostas na PR #25 ainda não estão integradas.
+
+- Metadata da branch `main`: `protected=false`; endpoint de rulesets: lista vazia. O GET detalhado de branch protection devolveu HTTP 403 por permissões da integração; a metadata confirma que não há protecção formal activa.
+- PR #32: head `4d4480b7383e138765a51615df2fccc0b80912ab`, push CI #222 [46356386958](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46356386958) SUCCESS; stacked sobre #28.
+- PR #34: head `c20697094c5dc03071b8753e345b0161da9b7c87`, PR CI #225 [46564140715](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46564140715) SUCCESS; aberta e não integrada.
+- PR #35: head `6a2eb53f3dc9e7a4acd7c112481962ebdc98d04a`, push CI #234 [46763920143](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46763920143) SUCCESS; draft e stacked sobre #32. A descrição da PR foi reconciliada em 02-12-2026 para registar o run #234 SUCCESS.
+- Windows CI #237 [46798058914](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46798058914): **SUCCESS** no head documental `d9997756611f73fc83e874987e7e7c7fe4b3f4d4`; **87 passed, 14 warnings** em 4,24 s; compileall, PowerShell, installer, imports, Tk, PyInstaller, metadados EXE, startup, ZIP, verificação independente e upload: PASS. ZIP SHA-256 `d06e2a2f7e1217a2168aa1572abc85eeb2de96fc27009e4a1e5f87126fcee328`; artefacto temporário [#15564338382](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46798058914/artifacts/15564338382), 53.180.891 bytes; digest `fb89a1d4cdc916de0cd7912dd7227a656d193292fd50185665c452d5787fe0f7`.
+- Nova frente independente: `fix/numeric-editor-reject-nonfinite-20261202`, PR #36. A correcção de `clamp()`/validação de valores não finitos e os testes de regressão estão implementados nesta branch. A alteração permanece apenas nesta branch; não faz parte da main.
+- Windows CI #236 [46797668878](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46797668878): **SUCCESS** no head `e2bb13cf06ebd1b519954b13bbd6bcf9484af41f`; **87 passed, 14 warnings** em 4,13 s. `pip check`, `compileall`, PowerShell acceptance validator, installer smoke, imports, construção Tk, PyInstaller, metadados EXE, arranque empacotado, ZIP, verificação independente e upload: PASS. ZIP SHA-256 `8b67924c00eedc641dfa005dc362f591b3ad127eaba25732c2c80ef4d341d04b`; artefacto temporário [#15563604081](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46797668878/artifacts/15563604081), 53.183.192 bytes, digest `ffdfe8e8b12eaa6f395a6cef2d91f2e0630e7405c300b4a6e384b38b124b10c7`. Não fazem parte da main.
+
+
+- Main histórica após PR #23: `6670fd2e4b89303927fb0b1915b919f54e3f298c`; main revalidada em 02-12-2026: `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`.
 - PR #18 — [strict JSON/profile loading](https://github.com/AndreVazao/ecu-pro-tune/pull/18): integrada em 26-11-2026 no commit `1fae378641740ab9ca61900dc3f24df5c514d885`; CI Windows run [45499716011](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/45499716011) SUCCESS; 75 testes passaram.
 - PR #21 — [Scheduler diagnostics](https://github.com/AndreVazao/ecu-pro-tune/pull/21): integrada; CI #181 SUCCESS, 73 testes PASS.
 - PR #22 — [dashboard RPM + load](https://github.com/AndreVazao/ecu-pro-tune/pull/22): integrada; CI #182 SUCCESS, 77 testes PASS.
@@ -55,43 +72,44 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 
 ### Gate A — Core e segurança de dados
 
-- [x] Perfil/mapa/backup/scheduler com validação básica e testes de regressão existentes.
-- [x] Backup/restauro com validação de caminho e preservação de backup inválido.
-- [ ] PR #18 de JSON estrito integrada, com CI verde no head final.
-- [ ] Testes de recuperação e integridade de dados abrangendo todos os fluxos de leitura/gravação relevantes.
-- [ ] Diagnóstico de falhas de scheduler verificável em logs (branch independente em curso).
+- [x] Strict JSON loading integrado pela PR #18; rejeita constantes não standard e floats não finitos.
+- [ ] Completar cobertura de regressão nos fluxos de leitura/escrita de perfis, mapas e backups; PRs #27, #30 e #34 ainda não integradas.
+- [ ] Validar em Windows de utilizador os cenários de colisão, falha de escrita, recuperação e permissões do directório de dados.
+- [ ] Rever a integração final das correcções de persistência e restauro antes de declarar o core estável.
 
 ### Gate B — UX e operação desktop
 
 - [x] Modos Performance e Showcase.
-- [x] Dashboard de simulação, navegação e painel de perfis/mapas.
-- [ ] Aceitação interativa dos 14 casos em Windows real.
-- [x] Agendamento disponível na interface com listagem, criação, estado, cancelamento e feedback; execução do callback permanece explicitamente simulada.
-- [ ] Corrigir discrepâncias de UI documentadas/confirmadas durante revisão (por exemplo, a legenda do gráfico afirma RPM + load, mas o histórico desenhado contém apenas RPM; a duração indicada também deve corresponder à cadência real).
+- [x] Dashboard de simulação com RPM e load em séries distintas, escalas explícitas e janela nominal de 36 s.
+- [x] Scheduler disponível na GUI para listar, criar, actualizar a listagem e cancelar agendamentos; callbacks apenas simulados e sem edição de entradas.
+- [ ] Completar o fluxo de mapas: guardar, listar, carregar e associar explicitamente o mapa ao perfil; PRs #28/#32/#33/#35 permanecem em stack.
+- [ ] Executar aceitação interactiva dos 14 casos em Windows real; não aceitar relatórios sintéticos como prova.
 
 ### Gate C — Instalação e distribuição
 
-- [x] Installer smoke no runner Windows.
-- [x] CI verifica dependências, imports, GUI construction, build PyInstaller, metadados EXE e arranque breve.
-- [x] Empacotamento versionado e verificação independente de ZIP/manifest/SHA-256.
-- [ ] Testes manuais de instalação, extração em caminho com espaços e operação prolongada em Windows de utilizador.
-- [ ] Relatório de aceitação manual 14/14 PASS; o gate não pode ser satisfeito por relatório sintético.
-- [ ] Rever e aprovar release notes, pacote e checksum antes de qualquer publicação; publicar apenas com aprovação explícita.
+- [x] Installer smoke em runner Windows.
+- [x] CI verifica Python 3.11, dependências, imports, construção Tk, PyInstaller, metadados EXE, arranque breve, ZIP, manifest e SHA-256.
+- [ ] Instalar e operar o pacote num Windows de utilizador final, incluindo extracção em caminho com espaços e operação prolongada.
+- [ ] Relatório manual real 14/14 PASS e gate de prontidão da mesma versão.
+- [ ] Rever release notes, pacote e checksum; publicar apenas após aprovação explícita.
 
 ### Gate D — Segurança e limites de produto
 
-- [x] Código/documentação confirmam simulação e visualização; não foi observado caminho de escrita física ou flash.
-- [x] CI e testes permanecem em fixtures, dados sintéticos e ambiente Windows de build.
-- [ ] Avaliação de segurança/dependências e processo de atualização/release documentados com evidência.
-- [ ] Qualquer integração futura com ECU exige autorização explícita, arquitetura isolada, fail-closed, bancada identificada e plano de validação próprio. Não é um critério para aceitar a versão simulada e não deve ser implementada implicitamente.
+- [x] Código/documentação mantêm a aplicação em gestão, visualização e simulação; sem driver de escrita física ou rotina de flash.
+- [ ] Integrar a modernização de Actions para Node 24 e a auditoria contínua de dependências proposta na PR #25; o workflow actual ainda emite aviso Node.js 20.
+- [ ] Resolver a governação da main: metadata actual `protected=false`, rulesets vazios; não alterar protecções sem aprovação explícita.
+- [ ] Aprovar um plano de persistência em `%LOCALAPPDATA%\\ECUProTune`, compatibilidade com dados existentes, backup e migração antes de alterar caminhos.
+- [ ] Qualquer futura integração ECU exige autorização explícita, arquitectura isolada, fail-closed, bancada identificada e plano de validação próprio; não é requisito implícito da versão simulada.
 
 ## Próximas frentes independentes
 
-1. **Revisão de integridade de dados:** PR #18 integrada; ampliar testes de recuperação e integridade em todos os fluxos de leitura/gravação.
-2. **Diagnóstico operacional:** PR #21 integrada; strict JSON e logging de callback/storage estão na main, com 73 testes PASS no CI #181.
-3. **Correção UX do dashboard:** tornar legenda e janela temporal do gráfico RPM precisas, ou implementar a segunda série de load com escala explicitamente definida e testes.
-4. **Scheduler UX:** PR #23 integrada; próxima melhoria é validação interativa e usabilidade em Windows real.
-5. **Aceitação manual:** executar e registar os 14 casos em Windows real quando o ambiente estiver disponível; não marcar PASS por inferência.
+1. **Revisão e integração controlada da PR #36:** CI #236 e #237 passaram com 87 testes; falta revisão humana. A alteração permanece fora da main.
+2. **Reconciliar o stack de mapas:** #28 → #32 → #35, com #33 como resolver explícito; validar a base de cada PR antes de qualquer integração.
+3. **Fechar a integridade de dados:** rever #27, #30 e #34, mais a semântica local da #29; integrar apenas após revisão e CI do head final.
+4. **Modernizar CI e dependências:** rever PR #25 (Actions Node 24, Dependabot e pip-audit); decidir lockfile/reprodutibilidade sem actualizar dependências silenciosamente.
+5. **Persistência Windows:** preparar proposta de migração para `%LOCALAPPDATA%\\ECUProTune`, preservação e rollback; aguardar aprovação antes de alterar caminhos.
+6. **Aceitação manual:** executar os 14 casos em Windows de utilizador final e registar evidências reais; não converter CI em aceitação manual.
+7. **Release 0.1.0:** só depois dos gates A–C, revisão humana, relatório manual 14/14 PASS e aprovação explícita.
 
 ## Regra de conclusão
 

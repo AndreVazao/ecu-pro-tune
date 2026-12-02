@@ -316,3 +316,28 @@
 
 ## Segurança
 A aplicação atual é gestão, visualização e simulação. Não existe driver de escrita física nem rotina de flash. Qualquer futura integração de hardware deverá ser isolada, explicitamente validada e bloqueada por defeito.
+
+## 2026-12-02 — auditoria global e validação finita do editor numérico
+
+- Revalidação GitHub no início da missão: default branch `main`; SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`; 36 branches; 11 PRs abertas (#24–#30 e #32–#35); zero issues independentes abertas; zero GitHub Releases.
+- Após abertura da PR #36 nesta execução, o inventário passou para 37 branches e 12 PRs abertas; a listagem de branches foi paginada até cursor vazio.
+- A pasta `.github/workflows` na main contém apenas `windows-ci.yml`. O run push #200 [45761769528](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/45761769528) terminou SUCCESS. O endpoint de combined commit status não devolveu entradas.
+- Metadata da branch `main`: `protected=false`; endpoint de rulesets: lista vazia. O GET detalhado de branch protection devolveu HTTP 403 por permissões da integração; a metadata confirma que não há protecção formal activa.
+- PR #32: head `4d4480b7383e138765a51615df2fccc0b80912ab`, push CI #222 [46356386958](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46356386958) SUCCESS; permanece stacked sobre PR #28.
+- PR #34: head `c20697094c5dc03071b8753e345b0161da9b7c87`, PR CI #225 [46564140715](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46564140715) SUCCESS; ainda aberta, sem merge.
+- PR #35: head `6a2eb53f3dc9e7a4acd7c112481962ebdc98d04a`, push CI #234 [46763920143](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46763920143) SUCCESS. Continua draft e stacked sobre #32; a descrição da PR foi reconciliada em 02-12-2026 para registar o run #234 SUCCESS.
+- Auditoria do editor na main: `clamp()` aplicava `min/max` sem rejeitar NaN/±Infinity, podendo convertê-los em valores-limite aparentemente válidos. `validate_numeric_map()` também podia propagar `OverflowError` ao avaliar inteiros JSON demasiado grandes com `math.isfinite`.
+- Branch independente `fix/numeric-editor-reject-nonfinite-20261202`, PR #36: passa a rejeitar valores/limites não finitos e booleanos, trata inteiros fora da representação finita sem lançar OverflowError, e impede que o botão “Aplicar limites” altere campos quando existe entrada inválida. Foram acrescentados testes de regressão.
+- Windows CI #236 [46797668878](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46797668878): **SUCCESS** no head `e2bb13cf06ebd1b519954b13bbd6bcf9484af41f`; **87 passed, 14 warnings** em 4,13 s. `pip check`, `compileall`, PowerShell acceptance validator, installer smoke, imports, construção Tk, PyInstaller, metadados EXE, arranque empacotado, ZIP, verificação independente e upload: PASS. ZIP SHA-256 `8b67924c00eedc641dfa005dc362f591b3ad127eaba25732c2c80ef4d341d04b`; artefacto temporário [#15563604081](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46797668878/artifacts/15563604081), 53.183.192 bytes, digest `ffdfe8e8b12eaa6f395a6cef2d91f2e0630e7405c300b4a6e384b38b124b10c7`.
+- A alteração permanece apenas na branch de trabalho; main não foi modificada. Sem ECU, hardware, flashing ou calibração física.
+- Reconciliação adicional desta auditoria: descrição da PR #32 actualizada com o push CI #222 SUCCESS; descrição da PR #35 actualizada com o push CI #234 SUCCESS; PR #34 actualizada com o PR CI #225 SUCCESS no head final. Todas permanecem abertas e sem merge.
+
+## 2026-12-02 — revalidação final da documentação da PR #36
+
+- A contagem inicial da missão foi corrigida: 36 branches e 11 PRs abertas antes da nova frente; após criar a branch/PR #36, 37 branches e 12 PRs abertas. Não existem issues independentes abertas nem GitHub Releases.
+- A metadata da branch `main` confirma `protected=false`; rulesets vazios. O endpoint detalhado de branch protection devolveu 403 por permissões da integração. Nenhuma protecção foi alterada.
+- PR #32/#35/#34: descrições reconciliadas com os resultados CI #222/#234/#225, respectivamente; continuam abertas e sem merge.
+- PR #36: head documental anterior `d9997756611f73fc83e874987e7e7c7fe4b3f4d4`; Windows CI #237 [46798058914](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46798058914) **SUCCESS**, 87 testes PASS, 14 warnings, 4,24 s; build, EXE, startup, ZIP, verificação independente e upload PASS. SHA-256 do ZIP `d06e2a2f7e1217a2168aa1572abc85eeb2de96fc27009e4a1e5f87126fcee328`; artefacto temporário #15564338382, 53.180.891 bytes.
+- O CI #236 também passou no código da correcção (87 testes PASS, 14 warnings, 4,13 s). O #237 revalidou a actualização documental anterior.
+- O Windows CI ainda emite aviso Node.js 20 para actions v4/v5/v4; PR #25 propõe a modernização Node 24 e pip-audit, ainda não integrada.
+- A revisão humana da PR #36 permanece pendente. Não houve merge, release, instalação no PC do utilizador ou validação em hardware real.
