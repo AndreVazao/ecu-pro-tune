@@ -92,3 +92,28 @@ The exact folder names and schema version should be constants in one path module
 This audit makes no code-path changes, does not create user data directories, does not migrate files, and does not change the main branch. It does not enable ECU communication, flashing, calibration writes or hardware operations.
 
 The current main remains at `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`. PRs #27, #28, #30, #32, #34 and #35 remain separate work; their changes must be reconciled before the migration implementation is based on their final merged interfaces.
+## 9. Follow-up code inspection — backup ownership mismatch (2026-12-02)
+
+Inspection of `src/core/rollback_manager.py` on `main` and the current head of PR #27 confirms a functional ownership mismatch that must be resolved before migration:
+
+- `ProfileManager` saves user-created profiles under `PROFILES_DIR` (`runtime/profiles`).
+- `RollbackManager.backup_profile()` currently reads from `CONFIGS_DIR`, not `PROFILES_DIR`. Therefore it backs up a configuration/template file, not a profile saved through `ProfileManager`.
+- `RollbackManager.restore_backup()` writes the backup back into `CONFIGS_DIR`. This can replace an application-shipped template with user-controlled backup content.
+- PR #27 changes only JSON validation (`strict_json_loads`); it retains both `CONFIGS_DIR` source and destination behavior.
+- PR #30 makes `ProfileManager.save_profile()` atomic, but does not change rollback ownership or connect profile backups to the saved-profile store.
+- PR #34 hardens backup publication against same-second collisions and concurrent writers; it also retains `CONFIGS_DIR` as the backup source.
+- Existing integration tests explicitly monkeypatch `CONFIGS_DIR` and assert that restore writes there. Those tests currently preserve the old behavior and must be redesigned alongside the ownership change.
+
+### Required correction before LocalAppData migration
+
+Treat user-saved profiles and bundled templates as separate data classes. The backup API should operate on an explicitly selected user-owned profile directory; restore should publish only into that same user-owned directory. Template files in `CONFIGS_DIR` must remain read-only to rollback operations. If legacy backups originated from `CONFIGS_DIR`, migration/restore must use an explicit compatibility path and must never silently overwrite a shipped template.
+
+Add regression tests proving that:
+
+1. a profile saved through `ProfileManager` can be backed up and restored;
+2. restoring a backup does not modify any file under `CONFIGS_DIR`;
+3. malformed/overflow JSON still leaves the existing user profile unchanged;
+4. concurrent backup publication remains collision-safe;
+5. legacy backup filenames are handled explicitly and safely, without implicit template replacement.
+
+**Status:** confirmed by source inspection; correction not yet implemented. PR #27, #30 and #34 remain unmerged. No user files or runtime paths were changed.
