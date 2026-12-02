@@ -316,3 +316,15 @@
 
 ## Segurança
 A aplicação atual é gestão, visualização e simulação. Não existe driver de escrita física nem rotina de flash. Qualquer futura integração de hardware deverá ser isolada, explicitamente validada e bloqueada por defeito.
+
+## 2026-12-02 — auditoria global e validação finita do editor numérico
+
+- Revalidação GitHub: default branch `main`; SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`; 36 branches; 10 PRs abertas (#24–#30 e #32–#35); zero issues independentes abertas; zero GitHub Releases.
+- A pasta `.github/workflows` na main contém apenas `windows-ci.yml`. O run push #200 [45761769528](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/45761769528) terminou SUCCESS. O endpoint de combined commit status não devolveu entradas.
+- Rulesets: lista vazia. A leitura da branch protection de `main` devolveu HTTP 403 (Resource not accessible by integration); por isso a protecção formal da branch não fica confirmada.
+- PR #32: head `4d4480b7383e138765a51615df2fccc0b80912ab`, push CI #222 [46356386958](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46356386958) SUCCESS; permanece stacked sobre PR #28.
+- PR #34: head `c20697094c5dc03071b8753e345b0161da9b7c87`, PR CI #225 [46564140715](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46564140715) SUCCESS; ainda aberta, sem merge.
+- PR #35: head `6a2eb53f3dc9e7a4acd7c112481962ebdc98d04a`, push CI #234 [46763920143](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46763920143) SUCCESS. Continua draft e stacked sobre #32; a descrição da PR ainda dizia “Windows CI pending”, embora o run #234 já tenha passado.
+- Auditoria do editor na main: `clamp()` aplicava `min/max` sem rejeitar NaN/±Infinity, podendo convertê-los em valores-limite aparentemente válidos. `validate_numeric_map()` também podia propagar `OverflowError` ao avaliar inteiros JSON demasiado grandes com `math.isfinite`.
+- Branch independente `fix/numeric-editor-reject-nonfinite-20261202`: passa a rejeitar valores/limites não finitos e booleanos, trata inteiros fora da representação finita sem lançar OverflowError, e impede que o botão “Aplicar limites” altere campos quando existe entrada inválida. Foram acrescentados testes de regressão; CI desta branch ainda pendente.
+- A alteração permanece apenas na branch de trabalho; main não foi modificada. Sem ECU, hardware, flashing ou calibração física.

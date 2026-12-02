@@ -1,10 +1,9 @@
 # ECU Pro Tune — Roadmap global de prontidão
 
-**Auditoria:** 26-11-2026 (UTC)  
+**Auditoria mais recente:** 02-12-2026 (UTC)  
 **Repositório:** [AndreVazao/ecu-pro-tune](https://github.com/AndreVazao/ecu-pro-tune)  
 **Branch principal confirmada:** `main`  
-**SHA da main no início da auditoria:** `d0eb6b2a0c6a2ddc468ddf8b911bc626ac0d5da2`  
-**SHA atual após PR #23:** `6670fd2e4b89303927fb0b1915b919f54e3f298c`  
+**SHA da main nesta revalidação:** `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`  
 **Versão declarada:** 0.1.0
 
 Este documento acompanha o produto completo, não apenas uma PR ou branch. Os estados são baseados em código, documentação, API do GitHub e resultados de CI observados. «Implementado» não significa aceitação manual nem validação em ECU.
@@ -19,6 +18,7 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 | Performance / Showcase | Implementados | Modos presentes na seleção e dashboard |
 | Dashboard | Simulação local | RPM e load em séries distintas com escalas explícitas; janela nominal 36 s; sem telemetria real |
 | Perfis e mapas | Implementados | JSON, editor numérico, validação e carregamento; validação manual pendente |
+| Validação de entrada numérica | Correção em branch independente | Rejeição de NaN/±Infinity e inteiros fora da representação finita; CI pendente, não integrado |
 | Backup / rollback | Implementados | cópia/restauro, nomes seguros, backup sem sobrescrever no mesmo segundo e testes de backup corrompido |
 | Scheduler | Core + GUI simulada | Gestão de agendamentos na GUI: listar, criar, atualizar e cancelar; callbacks apenas simulados, sem escrita ECU |
 | Logs | Implementados | Rotação UTF-8; falhas de callback/storage do Scheduler registadas com traceback e retry pendente |
@@ -39,6 +39,18 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 - **Integrações:** não foi observado backend, API de telemetria, driver de ECU, flashing, escrita de hardware nem ligação a veículo.
 
 ## Evidência GitHub desta auditoria
+
+### Revalidação global — 02-12-2026
+
+- Main/default branch confirmada: `main`, SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`; último commit observado em 26-11-2026.
+- Inventário consultado: 36 branches, 10 PRs abertas (#24–#30 e #32–#35), zero issues independentes abertas e zero GitHub Releases.
+- A main contém um workflow em `.github/workflows/windows-ci.yml`; push CI #200 [45761769528](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/45761769528) SUCCESS. O endpoint de combined commit status não devolveu entradas.
+- Rulesets: lista vazia. A leitura da branch protection de `main` devolveu HTTP 403 por permissões da integração; a protecção formal não pode ser confirmada.
+- PR #32: head `4d4480b7383e138765a51615df2fccc0b80912ab`, push CI #222 [46356386958](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46356386958) SUCCESS; stacked sobre #28.
+- PR #34: head `c20697094c5dc03071b8753e345b0161da9b7c87`, PR CI #225 [46564140715](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46564140715) SUCCESS; aberta e não integrada.
+- PR #35: head `6a2eb53f3dc9e7a4acd7c112481962ebdc98d04a`, push CI #234 [46763920143](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46763920143) SUCCESS; draft e stacked sobre #32. A descrição da PR ainda indica CI pendente e precisa de reconciliação.
+- Nova frente independente: `fix/numeric-editor-reject-nonfinite-20261202`. A correcção de `clamp()`/validação de valores não finitos e os testes de regressão estão implementados nesta branch; aguardam CI. Não fazem parte da main.
+
 
 - Main atual: `6670fd2e4b89303927fb0b1915b919f54e3f298c` após integração de PR #23 em 26-11-2026.
 - PR #18 — [strict JSON/profile loading](https://github.com/AndreVazao/ecu-pro-tune/pull/18): integrada em 26-11-2026 no commit `1fae378641740ab9ca61900dc3f24df5c514d885`; CI Windows run [45499716011](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/45499716011) SUCCESS; 75 testes passaram.
@@ -86,6 +98,8 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 - [ ] Qualquer integração futura com ECU exige autorização explícita, arquitetura isolada, fail-closed, bancada identificada e plano de validação próprio. Não é um critério para aceitar a versão simulada e não deve ser implementada implicitamente.
 
 ## Próximas frentes independentes
+
+0. **Integridade do editor numérico:** validar no Windows CI a rejeição de valores não finitos/overflow antes de integrar a correcção independente.
 
 1. **Revisão de integridade de dados:** PR #18 integrada; ampliar testes de recuperação e integridade em todos os fluxos de leitura/gravação.
 2. **Diagnóstico operacional:** PR #21 integrada; strict JSON e logging de callback/storage estão na main, com 73 testes PASS no CI #181.

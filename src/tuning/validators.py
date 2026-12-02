@@ -5,7 +5,22 @@ import re
 from typing import Iterable
 
 
+def _is_numeric(value: object) -> bool:
+    return not isinstance(value, bool) and isinstance(value, (int, float))
+
+
+def _is_finite_number(value: object) -> bool:
+    if not _is_numeric(value):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError):
+        return False
+
+
 def clamp(value: float, minimum: float, maximum: float) -> float:
+    if not all(_is_finite_number(item) for item in (value, minimum, maximum)):
+        raise ValueError("O valor e os limites têm de ser números finitos.")
     if minimum > maximum:
         raise ValueError("O limite mínimo não pode exceder o máximo.")
     return max(minimum, min(maximum, value))
@@ -15,8 +30,8 @@ def validate_numeric_map(
     values: Iterable[float], minimum: float, maximum: float
 ) -> tuple[bool, str]:
     if (
-        not math.isfinite(minimum)
-        or not math.isfinite(maximum)
+        not _is_finite_number(minimum)
+        or not _is_finite_number(maximum)
         or minimum > maximum
     ):
         return False, "Intervalo de validação inválido."
@@ -26,9 +41,9 @@ def validate_numeric_map(
         return False, "Mapa vazio."
 
     for value in data:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
+        if not _is_numeric(value):
             return False, "Todos os valores devem ser numéricos."
-        if not math.isfinite(value):
+        if not _is_finite_number(value):
             return False, "Todos os valores devem ser finitos."
         if value < minimum or value > maximum:
             return False, f"Valor fora do intervalo permitido: {minimum}..{maximum}."
