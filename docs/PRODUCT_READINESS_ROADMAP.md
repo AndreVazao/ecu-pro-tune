@@ -18,7 +18,7 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 | Performance / Showcase | Implementados | Modos presentes na seleção e dashboard |
 | Dashboard | Simulação local | RPM e load em séries distintas com escalas explícitas; janela nominal 36 s; sem telemetria real |
 | Perfis e mapas | Implementados | JSON, editor numérico, validação e carregamento; validação manual pendente |
-| Validação de entrada numérica | Correção em branch independente | Rejeição de NaN/±Infinity e inteiros fora da representação finita; CI pendente, não integrado |
+| Validação de entrada numérica | Correção em PR #36 | Rejeição de NaN/±Infinity e inteiros fora da representação finita; CI #236 PASS (87 testes), ainda não integrada |
 | Backup / rollback | Implementados | cópia/restauro, nomes seguros, backup sem sobrescrever no mesmo segundo e testes de backup corrompido |
 | Scheduler | Core + GUI simulada | Gestão de agendamentos na GUI: listar, criar, atualizar e cancelar; callbacks apenas simulados, sem escrita ECU |
 | Logs | Implementados | Rotação UTF-8; falhas de callback/storage do Scheduler registadas com traceback e retry pendente |
@@ -43,13 +43,14 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 ### Revalidação global — 02-12-2026
 
 - Main/default branch confirmada: `main`, SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`; último commit observado em 26-11-2026.
-- Inventário consultado: 36 branches, 10 PRs abertas (#24–#30 e #32–#35), zero issues independentes abertas e zero GitHub Releases.
+- No início da missão: 36 branches, 11 PRs abertas (#24–#30 e #32–#35), zero issues independentes abertas e zero GitHub Releases.
+- Após abertura da PR #36 nesta execução, o inventário passou para 37 branches e 12 PRs abertas; a listagem de branches foi paginada até cursor vazio.
 - A main contém um workflow em `.github/workflows/windows-ci.yml`; push CI #200 [45761769528](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/45761769528) SUCCESS. O endpoint de combined commit status não devolveu entradas.
-- Rulesets: lista vazia. A leitura da branch protection de `main` devolveu HTTP 403 por permissões da integração; a protecção formal não pode ser confirmada.
+- Metadata da branch `main`: `protected=false`; endpoint de rulesets: lista vazia. O GET detalhado de branch protection devolveu HTTP 403 por permissões da integração; a metadata confirma que não há protecção formal activa.
 - PR #32: head `4d4480b7383e138765a51615df2fccc0b80912ab`, push CI #222 [46356386958](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46356386958) SUCCESS; stacked sobre #28.
 - PR #34: head `c20697094c5dc03071b8753e345b0161da9b7c87`, PR CI #225 [46564140715](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46564140715) SUCCESS; aberta e não integrada.
 - PR #35: head `6a2eb53f3dc9e7a4acd7c112481962ebdc98d04a`, push CI #234 [46763920143](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46763920143) SUCCESS; draft e stacked sobre #32. A descrição da PR foi reconciliada em 02-12-2026 para registar o run #234 SUCCESS.
-- Nova frente independente: `fix/numeric-editor-reject-nonfinite-20261202`. A correcção de `clamp()`/validação de valores não finitos e os testes de regressão estão implementados nesta branch; aguardam CI. Não fazem parte da main.
+- Nova frente independente: `fix/numeric-editor-reject-nonfinite-20261202`, PR #36. A correcção de `clamp()`/validação de valores não finitos e os testes de regressão estão implementados nesta branch; - Windows CI #236 [46797668878](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46797668878): **SUCCESS** no head `e2bb13cf06ebd1b519954b13bbd6bcf9484af41f`; **87 passed, 14 warnings** em 4,13 s. `pip check`, `compileall`, PowerShell acceptance validator, installer smoke, imports, construção Tk, PyInstaller, metadados EXE, arranque empacotado, ZIP, verificação independente e upload: PASS. ZIP SHA-256 `8b67924c00eedc641dfa005dc362f591b3ad127eaba25732c2c80ef4d341d04b`; artefacto temporário [#15563604081](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/46797668878/artifacts/15563604081), 53.183.192 bytes, digest `ffdfe8e8b12eaa6f395a6cef2d91f2e0630e7405c300b4a6e384b38b124b10c7`. Não fazem parte da main.
 
 
 - Main atual: `6670fd2e4b89303927fb0b1915b919f54e3f298c` após integração de PR #23 em 26-11-2026.
@@ -99,7 +100,7 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 
 ## Próximas frentes independentes
 
-0. **Integridade do editor numérico:** validar no Windows CI a rejeição de valores não finitos/overflow antes de integrar a correcção independente.
+0. **Integridade do editor numérico:** PR #36 passou Windows CI #236 (87 testes); aguarda revisão humana antes de qualquer integração.
 
 1. **Revisão de integridade de dados:** PR #18 integrada; ampliar testes de recuperação e integridade em todos os fluxos de leitura/gravação.
 2. **Diagnóstico operacional:** PR #21 integrada; strict JSON e logging de callback/storage estão na main, com 73 testes PASS no CI #181.
