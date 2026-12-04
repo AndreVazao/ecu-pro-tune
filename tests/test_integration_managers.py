@@ -211,15 +211,15 @@ def test_rollback_restore_rejects_corrupt_or_non_object_backup_without_overwrite
     monkeypatch: pytest.MonkeyPatch,
     corrupt_content: str,
 ) -> None:
-    configs = tmp_path / "configs"
+    profiles = tmp_path / "profiles"
     backups = tmp_path / "backups"
-    configs.mkdir()
+    profiles.mkdir()
     backups.mkdir()
-    profile = configs / "daily_profile.json"
+    profile = profiles / "daily_profile.json"
     profile.write_text('{"rpm_limit": 7100}', encoding="utf-8")
     backup = backups / "daily_profile.json_20261121_123000.bak.json"
     backup.write_text(corrupt_content, encoding="utf-8")
-    monkeypatch.setattr(rollback_module, "CONFIGS_DIR", configs)
+    monkeypatch.setattr(rollback_module, "PROFILES_DIR", profiles)
     monkeypatch.setattr(rollback_module, "BACKUPS_DIR", backups)
 
     manager = RollbackManager()
@@ -228,7 +228,7 @@ def test_rollback_restore_rejects_corrupt_or_non_object_backup_without_overwrite
         manager.restore_backup(backup.name)
 
     assert profile.read_text(encoding="utf-8") == '{"rpm_limit": 7100}'
-    assert not (configs / "daily_profile.json.restore.tmp").exists()
+    assert list(profiles.glob(".*.restore.tmp")) == []
 
 @pytest.mark.parametrize("bad_json", ['{"value":NaN}', '{"value":Infinity}', '{"value":-Infinity}'])
 def test_profile_manager_load_rejects_nonstandard_json_constants(
