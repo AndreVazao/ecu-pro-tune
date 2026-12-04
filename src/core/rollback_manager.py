@@ -4,7 +4,7 @@ import os
 import re
 import tempfile
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from src.utils.json_utils import strict_json_loads
 from src.utils.paths import BACKUPS_DIR, CONFIGS_DIR, PROFILES_DIR, ensure_directories
@@ -33,18 +33,30 @@ class RollbackManager:
 
     @staticmethod
     def _safe_profile_filename(filename: str) -> bool:
+        if not isinstance(filename, str) or not filename.endswith(".json"):
+            return False
+        windows_name = PureWindowsPath(filename)
+        stem = windows_name.stem.rstrip(" .").upper()
+        reserved = {"CON", "PRN", "AUX", "NUL"} | {
+            f"{prefix}{number}"
+            for prefix in ("COM", "LPT")
+            for number in range(1, 10)
+        }
         return (
-            isinstance(filename, str)
-            and Path(filename).name == filename
+            windows_name.name == filename
             and "/" not in filename
             and "\\" not in filename
-            and filename.endswith(".json")
+            and not any(character in filename for character in '<>:"|?*')
+            and not filename.endswith((" ", "."))
+            and stem not in reserved
         )
 
     def _backup_source(self, profile_filename: str, source_dir: Path) -> Path | None:
         if not self._safe_profile_filename(profile_filename):
             raise ValueError("Nome de perfil inválido.")
         source = source_dir / profile_filename
+        if source.is_symlink():
+            raise ValueError("O perfil de origem não pode ser um link simbólico.")
         if not source.is_file():
             return None
 
@@ -121,6 +133,8 @@ class RollbackManager:
             raise ValueError("Formato de backup inválido.")
 
         source = self.backups_dir / backup_filename
+        if source.is_symlink():
+            raise ValueError("O backup não pode ser um link simbólico.")
         if not source.is_file():
             return None
 
