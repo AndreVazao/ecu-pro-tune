@@ -75,9 +75,14 @@ class TuningPanel(ttk.Frame):
         name = self.selected_profile.get()
         if not name:
             return
-        target = self.rollback.backup_profile(name)
+        target = self.rollback.backup_config_profile(name)
         if target:
-            self.log.info("Backup criado: %s", target)
+            self.log.info(
+                "Snapshot do template criado; restauro será guardado como perfil do utilizador: %s",
+                target,
+            )
+        else:
+            self.log.warning("Não foi possível criar snapshot para o perfil selecionado: %s", name)
 
     def save_map(self) -> None:
         if not self.map_editor.validate():
