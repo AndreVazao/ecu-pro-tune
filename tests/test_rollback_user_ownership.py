@@ -129,3 +129,54 @@ def test_backup_profile_reads_user_store_not_bundled_config(
 
     assert backup is not None
     assert backup.read_text(encoding="utf-8") == '{"rpm_limit":6200}'
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "../outside.json",
+        r"..\\outside.json",
+        "CON.json",
+        "nul.json",
+        "COM1.json",
+        "LPT9.json",
+        "bad:name.json",
+        "trailing .json ",
+        "trailingdot.json.",
+        "bad|name.json",
+    ],
+)
+def test_profile_filename_rejects_windows_unsafe_names(filename: str) -> None:
+    assert RollbackManager._safe_profile_filename(filename) is False
+
+
+def test_backup_rejects_symlinked_profile_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager, profiles, _, _ = _manager(tmp_path, monkeypatch)
+    outside = tmp_path / "outside.json"
+    outside.write_text('{"rpm_limit":6200}', encoding="utf-8")
+    link = profiles / "linked.json"
+    try:
+        link.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available in this environment")
+
+    with pytest.raises(ValueError, match="link simbólico"):
+        manager.backup_profile(link.name)
+
+
+def test_restore_rejects_symlinked_backup_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager, _, backups, _ = _manager(tmp_path, monkeypatch)
+    outside = tmp_path / "outside.bak.json"
+    outside.write_text('{"rpm_limit":6200}', encoding="utf-8")
+    link = backups / "daily.json_20261204_023045.bak.json"
+    try:
+        link.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is not available in this environment")
+
+    with pytest.raises(ValueError, match="link simbólico"):
+        manager.restore_backup(link.name)
