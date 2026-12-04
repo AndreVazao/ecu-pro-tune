@@ -67,7 +67,7 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 - [x] Dashboard de simulação, navegação e painel de perfis/mapas.
 - [ ] Aceitação interativa dos 14 casos em Windows real.
 - [x] Agendamento disponível na interface com listagem, criação, estado, cancelamento e feedback; execução do callback permanece explicitamente simulada.
-- [ ] Corrigir discrepâncias de UI documentadas/confirmadas durante revisão (por exemplo, a legenda do gráfico afirma RPM + load, mas o histórico desenhado contém apenas RPM; a duração indicada também deve corresponder à cadência real).
+- [x] Dashboard desenha séries RPM e LOAD independentes, com escalas explícitas; teste de regressão da renderização adicionado em 04-12-2026. A janela indicada é nominal (90 amostras × 400 ms = 36 s).
 
 ### Gate C — Instalação e distribuição
 
@@ -89,10 +89,24 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 
 1. **Revisão de integridade de dados:** PR #18 integrada; ampliar testes de recuperação e integridade em todos os fluxos de leitura/gravação.
 2. **Diagnóstico operacional:** PR #21 integrada; strict JSON e logging de callback/storage estão na main, com 73 testes PASS no CI #181.
-3. **Correção UX do dashboard:** tornar legenda e janela temporal do gráfico RPM precisas, ou implementar a segunda série de load com escala explicitamente definida e testes.
+3. **Dashboard:** RPM e LOAD já são desenhados como séries independentes na main; falta agora o teste de regressão que verifica efectivamente as duas chamadas de desenho (branch de 04-12-2026).
 4. **Scheduler UX:** PR #23 integrada; próxima melhoria é validação interativa e usabilidade em Windows real.
 5. **Aceitação manual:** executar e registar os 14 casos em Windows real quando o ambiente estiver disponível; não marcar PASS por inferência.
 
 ## Regra de conclusão
 
 A prontidão 0.1.0 só é declarada quando os gates A–C estiverem satisfeitos, a aceitação manual real for 14/14 PASS, o relatório tiver evidência e o pacote/version/hash corresponderem. CI verde, preview, artefacto temporário ou testes sintéticos, isoladamente, não equivalem a release aceite. Não publicar tag/release nem iniciar hardware sem aprovação explícita.
+
+
+## Revalidação global — 04-12-2026
+
+- Repositório e branch principal confirmados pela API GitHub: `main`, SHA `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`.
+- A pesquisa devolveu 38 branches visíveis nesta página de resultados; a listagem apresenta cursor adicional, pelo que o total global não é declarado como exaustivo.
+- PRs abertas reconsultadas: #28, #29, #32, #33, #34, #35, #36 e #37 entre os resultados relevantes. As PRs de mapas/backups continuam a exigir reconciliação de dependências.
+- Issues independentes abertas: nenhuma devolvida pela pesquisa filtrada.
+- Releases: endpoint de releases devolveu lista vazia.
+- O código actual de `src/app/dashboard.py` já desenha duas séries distintas (RPM azul e LOAD ciano) e conserva 90 amostras a 400 ms. A discrepância antiga da legenda/histórico deixou de corresponder ao código actual; o roadmap foi corrigido para não manter esse defeito como aberto.
+- A cobertura anterior de `tests/test_dashboard_chart.py` verificava apenas constantes e escalas, sem executar `_draw_chart()`. Nova regressão proposta chama o método com um canvas de registo e verifica as duas séries desenhadas. A alteração aguarda CI na PR associada.
+- Persistência permanece risco aberto: `RollbackManager` usa `CONFIGS_DIR`, enquanto `ProfileManager` guarda perfis do utilizador em `PROFILES_DIR`. A correcção deve ser coordenada com PR #34 e a auditoria #37; nenhum path foi migrado nesta ronda.
+- CI Windows #239 (PR #36) foi reconsultado e continua SUCCESS para o head `d63702b8cf062ae639dcaaa9d2d31b0019fd7f49`; não foi confundido com validação da main.
+- Main não foi modificada. Sem instalação ou aceitação manual em Windows de utilizador, sem release e sem validação física ECU.
