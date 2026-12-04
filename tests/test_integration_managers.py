@@ -166,13 +166,16 @@ def test_map_name_accepts_normal_names() -> None:
 def test_rollback_backup_same_second_does_not_overwrite(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    configs = tmp_path / "configs"
+    profiles = tmp_path / "profiles"
     backups = tmp_path / "backups"
-    configs.mkdir()
+    configs = tmp_path / "configs"
+    profiles.mkdir()
     backups.mkdir()
-    profile = configs / "daily_profile.json"
-    monkeypatch.setattr(rollback_module, "CONFIGS_DIR", configs)
+    configs.mkdir()
+    profile = profiles / "daily_profile.json"
+    monkeypatch.setattr(rollback_module, "PROFILES_DIR", profiles)
     monkeypatch.setattr(rollback_module, "BACKUPS_DIR", backups)
+    monkeypatch.setattr(rollback_module, "CONFIGS_DIR", configs)
     profile.write_text('{"rpm_limit": 6200}', encoding="utf-8")
 
     class FixedDateTime:
