@@ -180,3 +180,24 @@ def test_restore_rejects_symlinked_backup_source(
 
     with pytest.raises(ValueError, match="link simbólico"):
         manager.restore_backup(link.name)
+
+
+@pytest.mark.parametrize(
+    "backup_filename",
+    [
+        "CON.json_20261204_023045.bak.json",
+        "nul.json_20261204_023045.bak.json",
+        "bad:name.json_20261204_023045.bak.json",
+    ],
+)
+def test_restore_rejects_backup_with_windows_unsafe_profile_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, backup_filename: str
+) -> None:
+    manager, profiles, backups, _ = _manager(tmp_path, monkeypatch)
+    backup = backups / backup_filename
+    backup.write_text('{"rpm_limit":6200}', encoding="utf-8")
+
+    with pytest.raises(ValueError, match="nome de perfil inválido"):
+        manager.restore_backup(backup_filename)
+
+    assert list(profiles.iterdir()) == []
