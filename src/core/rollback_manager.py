@@ -11,7 +11,7 @@ from src.utils.paths import BACKUPS_DIR, CONFIGS_DIR, PROFILES_DIR, ensure_direc
 
 
 _BACKUP_PATTERN = re.compile(
-    r"^(?P<profile>.+\.json)_(?P<date>\\d{8})_(?P<time>\\d{6})(?:_(?P<sequence>\\d{3}))?\.bak\.json$"
+    r"^(?P<profile>.+\.json)_(?P<date>\d{8})_(?P<time>\d{6})(?:_(?P<sequence>\d{3}))?\.bak\.json$"
 )
 
 
