@@ -131,6 +131,9 @@ class RollbackManager:
         match = _BACKUP_PATTERN.fullmatch(backup_filename)
         if match is None:
             raise ValueError("Formato de backup inválido.")
+        profile_filename = match.group("profile")
+        if not self._safe_profile_filename(profile_filename):
+            raise ValueError("O backup contém um nome de perfil inválido.")
 
         source = self.backups_dir / backup_filename
         if source.is_symlink():
@@ -147,7 +150,7 @@ class RollbackManager:
             raise ValueError("O backup não contém um objeto JSON.")
 
         # Restore only to the user-owned profile directory. Never write CONFIGS_DIR.
-        destination = self.profiles_dir / match.group("profile")
+        destination = self.profiles_dir / profile_filename
         temporary: Path | None = None
         try:
             with tempfile.NamedTemporaryFile(
