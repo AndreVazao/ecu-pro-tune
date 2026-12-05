@@ -2,10 +2,10 @@
 
 ## Data ownership
 
-- \`configs/\` contains application-shipped profile templates. Rollback never writes to this directory.
-- \`runtime/profiles/\` contains user-owned profiles. \`backup_profile()\` reads only from this directory and \`restore_backup()\` writes only to this directory.
-- The tuning panel may snapshot a selected bundled template through \`backup_config_profile()\`; restoring that snapshot creates a user-owned profile with the same filename. It does not modify the bundled template.
-- The tuning panel labels templates and user-owned profiles separately. A restored profile is listed as a user profile and is loaded from \`runtime/profiles/\`, not from \`configs/\`.
+- `configs/` contains application-shipped profile templates. Rollback never writes to this directory.
+- `runtime/profiles/` contains user-owned profiles. `backup_profile()` reads only from this directory and `restore_backup()` writes only to this directory.
+- The tuning panel may snapshot a selected bundled template through `backup_config_profile()`; restoring that snapshot creates a user-owned profile with the same filename. It does not modify the bundled template.
+- The tuning panel labels templates and user-owned profiles separately. A restored profile is listed as a user profile and is loaded from `runtime/profiles/`, not from `configs/`.
 
 ## Backup publication and integrity
 
@@ -17,8 +17,8 @@
 
 ## Restore safety
 
-- \`get_restore_target()\` validates the backup name and previews the destination without writing.
-- \`restore_backup()\` refuses to replace an existing user profile unless the caller passes \`overwrite=True\`.
+- `get_restore_target()` validates the backup name and previews the destination without writing.
+- `restore_backup()` refuses to replace an existing user profile unless the caller passes `overwrite=True`.
 - New profiles are published with hard-link create-if-absent semantics, preventing a concurrent writer from being overwritten between the existence check and publication.
 - Replacements requested explicitly by the user use a unique temporary file in the user profile directory, flush and synchronize it, then atomically replace only the user-owned destination.
 - Symlink destinations are rejected.
@@ -38,6 +38,6 @@ Backup filenames preserve the legacy format. Historical backups do not encode so
 
 ## Compatibility and scope
 
-Existing backup filenames remain readable. A legacy backup whose filename refers to a former \`configs/\` template now restores as a user-owned profile under \`runtime/profiles/\`. Existing backup data is not moved or deleted.
+Existing backup filenames remain readable. A legacy backup whose filename refers to a former `configs/` template now restores as a user-owned profile under `runtime/profiles/`. Existing backup data is not moved or deleted.
 
-This change does not migrate paths to \`%LOCALAPPDATA%\\ECUProTune\`, delete old user data, apply calibrations, communicate with an ECU, or perform hardware writes. Manual Windows acceptance remains required.
+This change does not migrate paths to `%LOCALAPPDATA%\ECUProTune`, delete old user data, apply calibrations, communicate with an ECU, or perform hardware writes. Manual Windows acceptance remains required.
