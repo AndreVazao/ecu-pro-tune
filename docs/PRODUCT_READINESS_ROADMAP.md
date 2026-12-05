@@ -19,7 +19,7 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 | Performance / Showcase | Implementados | Modos presentes na seleção e dashboard |
 | Dashboard | Simulação local | RPM e load em séries distintas com escalas explícitas; janela nominal 36 s; sem telemetria real |
 | Perfis e mapas | Implementados | JSON, editor numérico, validação e carregamento; validação manual pendente |
-| Backup / rollback | Implementados | cópia/restauro, nomes seguros, backup sem sobrescrever no mesmo segundo e testes de backup corrompido |
+| Backup / rollback | Implementação em PR | PR #39 valida ownership, JSON estrito e publicação atómica; PR #40 acrescenta fluxo GUI de restauro, confirmação de overwrite e recuperação de temporários. Sem aceitação manual Windows |
 | Scheduler | Core + GUI simulada | Gestão de agendamentos na GUI: listar, criar, atualizar e cancelar; callbacks apenas simulados, sem escrita ECU |
 | Logs | Implementados | Rotação UTF-8; falhas de callback/storage do Scheduler registadas com traceback e retry pendente |
 | Instalação | CI validado | smoke do instalador em Windows CI; instalação no PC de utilizador por confirmar |
@@ -96,3 +96,27 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 ## Regra de conclusão
 
 A prontidão 0.1.0 só é declarada quando os gates A–C estiverem satisfeitos, a aceitação manual real for 14/14 PASS, o relatório tiver evidência e o pacote/version/hash corresponderem. CI verde, preview, artefacto temporário ou testes sintéticos, isoladamente, não equivalem a release aceite. Não publicar tag/release nem iniciar hardware sem aprovação explícita.
+
+
+## 2026-12-05 — Recuperação de perfis e reconciliação de backups
+
+- Main observada: `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`; sem alterações directas nesta frente.
+- PR #38 CI #241 [47258383462](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/47258383462): SUCCESS no SHA `dbc0a234f456715fb3d5f0bb5cbd28db4615e8c3`; contagem correcta no log: 79 testes PASS, 14 warnings. A contagem 87 comunicada anteriormente não pertence a esta execução.
+- PR #39 CI #244 [47288032557](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/47288032557): SUCCESS no head exacto `5e4733932d2f47f164c1ccacf41cacf3a0979f7e`; 99 testes PASS, 14 warnings, Windows/Python 3.11 e artefacto temporário #15819805134. PR permanece aberta/Draft, não integrada.
+- Auditoria de chamadas em main encontrou `restore_backup()` apenas em `src/core/rollback_manager.py` e testes. `TuningPanel` era o único consumidor runtime do serviço; não existia selector nem diálogo de restauro.
+- PR #39 absorve o núcleo funcional da PR #27: strict_json_loads, rejeição de overflow numérico e preservação do perfil válido quando o backup é inválido. Também absorve a publicação atómica/collision-safe da PR #34: snapshot de bytes, temporário exclusivo, flush/fsync, hard-link create-if-absent, retry de colisões e limpeza. A branch #39 acrescenta ownership user-profile/template, protecção de symlinks e nomes Windows. As PRs #27 e #34 foram identificadas como candidatas a superseded; não encerrar nem apagar branches até decisão documentada após CI da nova frente.
+- A PR #34 também introduziu `docs/ROLLBACK_BACKUP_ATOMICITY.md`, que documenta falha segura em filesystems sem hard-link e limitações da publicação; conteúdo técnico a preservar na reconciliação documental.
+- Criada branch `feature/rollback-restore-ui-20261205` a partir do head #39 `5e4733932d2f47f164c1ccacf41cacf3a0979f7e`, para manter PR #39 focada em ownership e PR #40 focada em UX/recuperação. PR #40 ainda será aberta após revisão inicial do código.
+- Na nova branch, `restore_backup()` passa a recusar overwrite por defeito; substituição exige `overwrite=True`. Criação sem overwrite usa hard-link create-if-absent para fechar a corrida entre verificação e publicação. Adicionado preview de destino, rejeição de symlink de destino e limpeza, no arranque, apenas de temporários de restauro com mais de 24 horas.
+- ECUManager passa a permitir leitura explícita de perfis user-owned via `user_owned=True`. O TuningPanel distingue visualmente templates e perfis do utilizador, lista backups, mostra destino e existência de template/perfil, pede confirmação para criação/substituição e actualiza a selecção após restauro. Nenhuma operação ECU é efectuada.
+- CI da nova branch ainda pendente; todos os resultados #241/#244 pertencem aos respectivos SHA anteriores e não validam esta implementação.
+- PR #27 e #34 estão fechadas como superseded, não merged; as duas branches foram verificadas existentes. PR #39 e #40 permanecem abertas/Draft e sem merge. Não houve alterações de protecção, migração LocalAppData, aceitação manual ou hardware.
+
+### Critérios pendentes antes de declarar recovery UX concluído
+
+1. CI Windows da branch feature/rollback-restore-ui-20261205 verde no head final.
+2. Testes para recusa de overwrite, substituição explicitamente confirmada, colisão concorrente, interrupção de replace e limpeza apenas de temporários antigos.
+3. Smoke test Windows de construção do TuningPanel com botão Restaurar.
+4. Confirmar que um perfil restaurado aparece como perfil do utilizador e é carregado de runtime/profiles, mesmo quando existe template com o mesmo nome.
+5. Preservar a documentação de atomicidade de #34, encerrar #27/#34 como superseded apenas após a validação e manter as branches.
+6. Manter a aceitação manual Windows e os 14 casos reais pendentes; CI sintético não os substitui.
