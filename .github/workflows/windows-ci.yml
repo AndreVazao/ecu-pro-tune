@@ -103,11 +103,11 @@ jobs:
           tuning = TuningPanel(dashboard, dashboard.sound, logging.getLogger("ci-tuning-panel"))
           tuning.pack(fill="both", expand=True)
           root.update_idletasks()
-          assert any(
-              child.cget("text") == "Restaurar"
+          assert "Restaurar" in [
+              child.cget("text")
               for child in tuning.winfo_children()[0].winfo_children()
-              if hasattr(child, "cget")
-          )
+              if child.winfo_class() == "TButton"
+          ]
           root.update()
           tuning.destroy()
           dashboard.destroy()
