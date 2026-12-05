@@ -98,8 +98,10 @@ class ECUManager:
         self.logger.info("Profile applied successfully: %s", profile_filename)
         return True, []
 
-    def list_numeric_arrays(self, profile_filename: str) -> dict[str, list[float]]:
-        profile = self.load_profile(profile_filename)
+    def list_numeric_arrays(
+        self, profile_filename: str, *, user_owned: bool = False
+    ) -> dict[str, list[float]]:
+        profile = self.load_profile(profile_filename, user_owned=user_owned)
         arrays: dict[str, list[float]] = {}
 
         for key, value in profile.items():
