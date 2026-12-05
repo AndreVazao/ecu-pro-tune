@@ -359,3 +359,77 @@ def test_ecu_manager_loads_restored_user_profile_from_user_store(
     assert manager.list_numeric_arrays("stage1.json", user_owned=True) == {
         "values": [4, 5, 6]
     }
+
+
+def test_ecu_manager_resolves_only_explicit_map_for_user_owned_profile(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configs = tmp_path / "configs"
+    profiles = tmp_path / "profiles"
+    maps = tmp_path / "maps"
+    configs.mkdir()
+    profiles.mkdir()
+    maps.mkdir()
+    (configs / "stage.json").write_text(
+        json.dumps(
+            {
+                "Profile_Name": "Bundled",
+                "map": "stage_map.json",
+                "unrelated_json": "wrong_map.json",
+            }
+        ),
+        encoding="utf-8",
+    )
+    (profiles / "stage.json").write_text(
+        json.dumps(
+            {
+                "Profile_Name": "Restored user profile",
+                "map": "stage_map.json",
+                "unrelated_json": "wrong_map.json",
+            }
+        ),
+        encoding="utf-8",
+    )
+    (maps / "stage_map.json").write_text(
+        json.dumps({"values": [1.0, 2.0, 3.0]}), encoding="utf-8"
+    )
+    (maps / "wrong_map.json").write_text(
+        json.dumps({"wrong": [9.0, 9.0, 9.0]}), encoding="utf-8"
+    )
+    monkeypatch.setattr(ecu_module, "CONFIGS_DIR", configs)
+    monkeypatch.setattr(ecu_module, "PROFILES_DIR", profiles)
+    monkeypatch.setattr(ecu_module, "MAPS_DIR", maps)
+
+    manager = ECUManager()
+
+    assert manager.resolve_profile_map("stage.json", user_owned=True) == (
+        "stage_map.json",
+        {"values": [1.0, 2.0, 3.0]},
+    )
+    assert manager.list_numeric_arrays("stage.json", user_owned=True) == {
+        "stage_map.json:values": [1.0, 2.0, 3.0]
+    }
+    assert manager.resolve_profile_map("stage.json") == (
+        "stage_map.json",
+        {"values": [1.0, 2.0, 3.0]},
+    )
+
+
+def test_ecu_manager_rejects_invalid_explicit_map_reference(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configs = tmp_path / "configs"
+    maps = tmp_path / "maps"
+    configs.mkdir()
+    maps.mkdir()
+    (configs / "invalid.json").write_text(
+        '{"Profile_Name":"Invalid","map":123,"other_json":"stage.json"}',
+        encoding="utf-8",
+    )
+    (maps / "stage.json").write_text('{"values":[1,2,3]}', encoding="utf-8")
+    monkeypatch.setattr(ecu_module, "CONFIGS_DIR", configs)
+    monkeypatch.setattr(ecu_module, "MAPS_DIR", maps)
+
+    with pytest.raises(ValueError, match="referência explícita"):
+        ECUManager().resolve_profile_map("invalid.json")
+    assert ECUManager().list_numeric_arrays("invalid.json") == {}
