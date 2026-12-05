@@ -74,16 +74,39 @@ class ECUManager:
 
     def validate_profile_maps(self, profile_data: dict[str, Any]) -> list[str]:
         missing: list[str] = []
-        for key, value in profile_data.items():
-            if key == "Profile_Name":
-                continue
-            if isinstance(value, str) and value.endswith(".json"):
-                map_path = self._map_path(value)
-                if map_path is None:
-                    missing.append(f"Referência de mapa inválida: {value}")
-                elif not map_path.is_file():
-                    missing.append(str(map_path))
+        filename = profile_data.get("map")
+        if filename is not None:
+            map_path = self._map_path(filename)
+            if map_path is None:
+                missing.append(f"Referência de mapa inválida: {filename}")
+            elif not map_path.is_file():
+                missing.append(str(map_path))
         return missing
+
+    def resolve_profile_map(
+        self, profile_filename: str, *, user_owned: bool = False
+    ) -> tuple[str, dict[str, list[float]]]:
+        """Resolve only the explicit profile 'map' reference; never guess other JSON fields."""
+        profile = self.load_profile(profile_filename, user_owned=user_owned)
+        filename = profile.get("map")
+        if not isinstance(filename, str) or not filename:
+            raise ValueError("O perfil não contém uma referência explícita 'map' válida.")
+        map_path = self._map_path(filename)
+        if map_path is None:
+            raise ValueError(f"Referência de mapa inválida: {filename}")
+        if not map_path.is_file():
+            raise FileNotFoundError(f"Mapa não encontrado: {filename}")
+        map_data = strict_json_loads(map_path.read_text(encoding="utf-8"))
+        if not isinstance(map_data, dict):
+            raise ValueError("O mapa não contém um objeto JSON.")
+        arrays = {
+            key: values
+            for key, values in map_data.items()
+            if self._finite_numeric_array(values)
+        }
+        if not arrays:
+            raise ValueError("O mapa não contém arrays numéricos válidos.")
+        return filename, arrays
 
     def apply_profile(self, profile_filename: str) -> tuple[bool, list[str]]:
         profile = self.load_profile(profile_filename)
@@ -111,23 +134,21 @@ class ECUManager:
         if arrays:
             return arrays
 
-        for key, value in profile.items():
-            if key == "Profile_Name" or not isinstance(value, str):
-                continue
-            if not value.endswith(".json"):
-                continue
-            map_path = self._map_path(value)
-            if map_path is None or not map_path.is_file():
-                continue
-            try:
-                map_data = strict_json_loads(map_path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError, ValueError):
-                self.logger.exception("Could not read map: %s", map_path)
-                continue
-            if not isinstance(map_data, dict):
-                continue
-            for map_key, map_values in map_data.items():
-                if self._finite_numeric_array(map_values):
-                    arrays[f"{value}:{map_key}"] = map_values
+        filename = profile.get("map")
+        if not isinstance(filename, str):
+            return arrays
+        map_path = self._map_path(filename)
+        if map_path is None or not map_path.is_file():
+            return arrays
+        try:
+            map_data = strict_json_loads(map_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, ValueError):
+            self.logger.exception("Could not read map: %s", map_path)
+            return arrays
+        if not isinstance(map_data, dict):
+            return arrays
+        for map_key, map_values in map_data.items():
+            if self._finite_numeric_array(map_values):
+                arrays[f"{filename}:{map_key}"] = map_values
 
         return arrays
