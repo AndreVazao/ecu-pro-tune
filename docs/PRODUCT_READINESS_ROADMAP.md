@@ -110,7 +110,7 @@ A prontidão 0.1.0 só é declarada quando os gates A–C estiverem satisfeitos,
 - Na nova branch, `restore_backup()` passa a recusar overwrite por defeito; substituição exige `overwrite=True`. Criação sem overwrite usa hard-link create-if-absent para fechar a corrida entre verificação e publicação. Adicionado preview de destino, rejeição de symlink de destino e limpeza, no arranque, apenas de temporários de restauro com mais de 24 horas.
 - ECUManager passa a permitir leitura explícita de perfis user-owned via `user_owned=True`. O TuningPanel distingue visualmente templates e perfis do utilizador, lista backups, mostra destino e existência de template/perfil, pede confirmação para criação/substituição e actualiza a selecção após restauro. Nenhuma operação ECU é efectuada.
 - CI da nova branch ainda pendente; todos os resultados #241/#244 pertencem aos respectivos SHA anteriores e não validam esta implementação.
-- PRs #27/#34, #39 e as restantes branches permanecem sem merge nesta frente; não houve alterações de protecção, migração LocalAppData, aceitação manual ou hardware.
+- PR #27 e #34 estão fechadas como superseded, não merged; as duas branches foram verificadas existentes. PR #39 e #40 permanecem abertas/Draft e sem merge. Não houve alterações de protecção, migração LocalAppData, aceitação manual ou hardware.
 
 ### Critérios pendentes antes de declarar recovery UX concluído
 
