@@ -98,7 +98,7 @@ def test_rollback_manager_backup_restore_and_path_validation(
     assert manager.list_backups() == [backup.name]
 
     profile.write_text('{"rpm_limit": 7000}', encoding="utf-8")
-    restored = manager.restore_backup(backup.name)
+    restored = manager.restore_backup(backup.name, overwrite=True)
 
     assert restored == profile
     assert restored.read_text(encoding="utf-8") == original
@@ -198,7 +198,7 @@ def test_rollback_backup_same_second_does_not_overwrite(
     assert first.read_text(encoding="utf-8") == '{"rpm_limit": 6200}'
     assert second.read_text(encoding="utf-8") == '{"rpm_limit": 6800}'
     assert set(manager.list_backups()) == {first.name, second.name}
-    assert manager.restore_backup(second.name) == profile
+    assert manager.restore_backup(second.name, overwrite=True) == profile
     assert json.loads(profile.read_text(encoding="utf-8")) == {"rpm_limit": 6800}
 
 
@@ -328,3 +328,34 @@ def test_profile_manager_rejects_numeric_overflow_json(
 
     with pytest.raises(ValueError):
         manager.load_saved_profile("invalid")
+
+
+def test_ecu_manager_loads_restored_user_profile_from_user_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configs = tmp_path / "configs"
+    profiles = tmp_path / "profiles"
+    maps = tmp_path / "maps"
+    configs.mkdir()
+    profiles.mkdir()
+    maps.mkdir()
+    (configs / "stage1.json").write_text(
+        '{"Profile_Name":"Factory","values":[1,2,3]}', encoding="utf-8"
+    )
+    (profiles / "stage1.json").write_text(
+        '{"Profile_Name":"Restored user copy","values":[4,5,6]}',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(ecu_module, "CONFIGS_DIR", configs)
+    monkeypatch.setattr(ecu_module, "PROFILES_DIR", profiles)
+    monkeypatch.setattr(ecu_module, "MAPS_DIR", maps)
+
+    manager = ECUManager()
+
+    assert manager.load_profile("stage1.json")["Profile_Name"] == "Factory"
+    assert manager.load_profile("stage1.json", user_owned=True)["Profile_Name"] == (
+        "Restored user copy"
+    )
+    assert manager.list_numeric_arrays("stage1.json", user_owned=True) == {
+        "values": [4, 5, 6]
+    }
