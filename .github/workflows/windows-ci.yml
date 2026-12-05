@@ -88,6 +88,7 @@ jobs:
           import ttkbootstrap as ttk
           from src.app.dashboard import Dashboard
           from src.app.scheduler_panel import SchedulerPanel
+          from src.tuning.tuning_panel import TuningPanel
 
           root = ttk.Window(themename="darkly")
           root.withdraw()
@@ -99,9 +100,19 @@ jobs:
           root.update_idletasks()
           root.update()
           panel.destroy()
+          tuning = TuningPanel(dashboard, dashboard.sound, logging.getLogger("ci-tuning-panel"))
+          tuning.pack(fill="both", expand=True)
+          root.update_idletasks()
+          assert any(
+              child.cget("text") == "Restaurar"
+              for child in tuning.winfo_children()[0].winfo_children()
+              if hasattr(child, "cget")
+          )
+          root.update()
+          tuning.destroy()
           dashboard.destroy()
           root.destroy()
-          print("Tk dashboard and scheduler panel construction: OK")
+          print("Tk dashboard, scheduler panel and tuning/restore UI construction: OK")
           '@ | python -
 
       - name: Install PyInstaller
