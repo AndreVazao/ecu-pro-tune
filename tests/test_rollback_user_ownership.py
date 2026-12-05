@@ -83,14 +83,15 @@ def test_concurrent_backup_publication_never_overwrites(
     assert list(backups.glob(".ecu-backup-*.tmp")) == []
 
 
+@pytest.mark.parametrize("overflow", ["1e999", "-1e999"])
 def test_restore_rejects_float_overflow_before_replacing_user_profile(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, overflow: str
 ) -> None:
     manager, profiles, backups, _ = _manager(tmp_path, monkeypatch)
     profile = profiles / "daily.json"
     profile.write_text('{"rpm_limit":7100}', encoding="utf-8")
     backup = backups / "daily.json_20261204_023045.bak.json"
-    backup.write_text('{"rpm_limit":1e999}', encoding="utf-8")
+    backup.write_text('{"rpm_limit":' + overflow + '}', encoding="utf-8")
 
     with pytest.raises(ValueError, match="JSON válido"):
         manager.restore_backup(backup.name)
@@ -293,3 +294,50 @@ def test_restore_rejects_symlink_destination(
     with pytest.raises(ValueError, match="destino.*link simbólico"):
         manager.restore_backup(backup.name, overwrite=True)
     assert outside.read_text(encoding="utf-8") == '{"rpm_limit":7100}'
+
+
+def test_backup_retries_when_destination_is_claimed_during_publish(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager, profiles, backups, _ = _manager(tmp_path, monkeypatch)
+    profile = profiles / "daily.json"
+    original = b'{"rpm_limit":6500}\n'
+    profile.write_bytes(original)
+    real_link = os.link
+    collided = False
+
+    def link_with_collision(source, destination):
+        nonlocal collided
+        target = Path(destination)
+        if not collided:
+            collided = True
+            target.write_bytes(b"existing backup must remain unchanged")
+            raise FileExistsError(str(target))
+        real_link(source, destination)
+
+    monkeypatch.setattr(rollback_module.os, "link", link_with_collision)
+    result = manager.backup_profile(profile.name)
+
+    assert result is not None
+    assert result.name.endswith("_001.bak.json")
+    first = backups / "daily.json_20261204_023045.bak.json"
+    assert first.read_bytes() == b"existing backup must remain unchanged"
+    assert result.read_bytes() == original
+    assert list(backups.glob(".ecu-backup-*.tmp")) == []
+
+
+def test_backup_cleans_temporary_file_when_publication_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager, profiles, backups, _ = _manager(tmp_path, monkeypatch)
+    (profiles / "daily.json").write_bytes(b'{"rpm_limit":7000}\n')
+
+    def fail_link(source, destination):
+        raise PermissionError("simulated publication failure")
+
+    monkeypatch.setattr(rollback_module.os, "link", fail_link)
+    with pytest.raises(PermissionError, match="simulated publication failure"):
+        manager.backup_profile("daily.json")
+
+    assert manager.list_backups() == []
+    assert list(backups.glob(".ecu-backup-*.tmp")) == []
