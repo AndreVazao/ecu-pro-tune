@@ -17,7 +17,9 @@ class ECUManager:
     def __init__(self) -> None:
         self.logger = logger
 
-    def load_profile(\n        self, profile_filename: str, *, user_owned: bool = False\n    ) -> dict[str, Any]:
+    def load_profile(
+        self, profile_filename: str, *, user_owned: bool = False
+    ) -> dict[str, Any]:
         if (
             not isinstance(profile_filename, str)
             or Path(profile_filename).name != profile_filename
