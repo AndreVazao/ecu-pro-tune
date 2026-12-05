@@ -229,8 +229,6 @@ def test_restore_create_if_absent_does_not_overwrite_concurrent_profile(
     backup = backups / "daily.json_20261204_023045.bak.json"
     backup.write_text('{"rpm_limit":6200}', encoding="utf-8")
     destination = profiles / "daily.json"
-    real_link = os.link
-
     def concurrent_writer(source, target):
         destination.write_text('{"rpm_limit":7100}', encoding="utf-8")
         raise FileExistsError(str(destination))
