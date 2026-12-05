@@ -12,7 +12,7 @@ from src.utils.paths import BACKUPS_DIR, CONFIGS_DIR, PROFILES_DIR, ensure_direc
 
 
 _BACKUP_PATTERN = re.compile(
-    r"^(?P<profile>.+\\.json)_(?P<date>\\d{8})_(?P<time>\\d{6})(?:_(?P<sequence>\\d{3}))?\\.bak\\.json$"
+    r"^(?P<profile>.+\.json)_(?P<date>\d{8})_(?P<time>\d{6})(?:_(?P<sequence>\d{3}))?\.bak\.json$"
 )
 _RESTORE_TEMP_PATTERN = ".*.restore.tmp"
 _STALE_RESTORE_TEMP_SECONDS = 24 * 60 * 60
@@ -49,7 +49,7 @@ class RollbackManager:
         return (
             windows_name.name == filename
             and "/" not in filename
-            and "\\\\" not in filename
+            and "\\" not in filename
             and not any(character in filename for character in '<>:"|?*')
             and not filename.endswith((" ", "."))
             and stem not in reserved
@@ -61,7 +61,7 @@ class RollbackManager:
             not isinstance(backup_filename, str)
             or Path(backup_filename).name != backup_filename
             or "/" in backup_filename
-            or "\\\\" in backup_filename
+            or "\\" in backup_filename
         ):
             raise ValueError("Nome de backup inválido.")
         match = _BACKUP_PATTERN.fullmatch(backup_filename)
@@ -200,7 +200,7 @@ class RollbackManager:
             with tempfile.NamedTemporaryFile(
                 mode="w",
                 encoding="utf-8",
-                newline="\\n",
+                newline="\n",
                 prefix=f".{destination.name}.",
                 suffix=".restore.tmp",
                 dir=self.profiles_dir,
