@@ -127,28 +127,30 @@ class ECUManager:
         profile = self.load_profile(profile_filename, user_owned=user_owned)
         arrays: dict[str, list[float]] = {}
 
+        # An explicit map reference is authoritative. Never let embedded profile
+        # arrays silently shadow the map selected by the user.
+        if "map" in profile:
+            filename = profile["map"]
+            if not isinstance(filename, str):
+                return arrays
+            map_path = self._map_path(filename)
+            if map_path is None or not map_path.is_file():
+                return arrays
+            try:
+                map_data = strict_json_loads(map_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError, ValueError):
+                self.logger.exception("Could not read map: %s", map_path)
+                return arrays
+            if not isinstance(map_data, dict):
+                return arrays
+            for map_key, map_values in map_data.items():
+                if self._finite_numeric_array(map_values):
+                    arrays[f"{filename}:{map_key}"] = map_values
+            return arrays
+
+        # Preserve compatibility for legacy profiles that store numeric arrays
+        # inline and do not declare a map reference.
         for key, value in profile.items():
             if self._finite_numeric_array(value):
                 arrays[key] = value
-
-        if arrays:
-            return arrays
-
-        filename = profile.get("map")
-        if not isinstance(filename, str):
-            return arrays
-        map_path = self._map_path(filename)
-        if map_path is None or not map_path.is_file():
-            return arrays
-        try:
-            map_data = strict_json_loads(map_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError, ValueError):
-            self.logger.exception("Could not read map: %s", map_path)
-            return arrays
-        if not isinstance(map_data, dict):
-            return arrays
-        for map_key, map_values in map_data.items():
-            if self._finite_numeric_array(map_values):
-                arrays[f"{filename}:{map_key}"] = map_values
-
         return arrays
