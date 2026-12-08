@@ -64,7 +64,7 @@ O último commit da main corresponde à conclusão documental da integração da
 |---|---:|
 | Branch principal | `main` |
 | Branches devolvidas na primeira página da API | 43 |
-| Pull Requests abertas | 16 |
+| Pull Requests abertas | 16 no snapshot anterior à criação desta PR; 17 incluindo a própria #43 |
 | Issues independentes abertas | 0 |
 | GitHub Releases publicadas | 0 |
 | SHA da main | `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee` |
