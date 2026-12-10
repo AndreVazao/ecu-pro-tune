@@ -32,13 +32,19 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            requirements-build.txt
+            requirements-win-py311.lock
+            requirements-ci-win-py311.lock
+            requirements-toolchain-win-py311.lock
 
-      - name: Upgrade pip tooling
-        run: python -m pip install --upgrade pip setuptools wheel
+      - name: Install pinned Python toolchain
+        run: python -m pip install --upgrade -r requirements-toolchain-win-py311.lock
 
-      - name: Install project dependencies
-        run: python -m pip install -r requirements.txt
+      - name: Install pinned project, test and build dependencies
+        run: python -m pip install -r requirements-dev.txt -r requirements-build.txt -c requirements-ci-win-py311.lock
 
       - name: Verify dependency consistency
         run: python -m pip check
@@ -104,8 +110,8 @@ jobs:
           print("Tk dashboard and scheduler panel construction: OK")
           '@ | python -
 
-      - name: Install PyInstaller
-        run: python -m pip install pyinstaller
+      - name: Verify pinned PyInstaller version
+        run: python -c "import PyInstaller; assert PyInstaller.__version__ == '6.22.3', PyInstaller.__version__; print('PyInstaller:', PyInstaller.__version__)"
 
       - name: Generate Windows executable version metadata
         run: python scripts/generate_windows_version_info.py
@@ -204,4 +210,5 @@ jobs:
           "- Branch/ref: $env:GITHUB_REF" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "- Runner: $env:RUNNER_OS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "- Python: 3.11" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "- Runtime/test/build dependencies: version-constrained for Windows CPython 3.11" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "- Release artifact: versioned ZIP + BUILD-MANIFEST.json + SHA256SUMS.txt (14 days)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
