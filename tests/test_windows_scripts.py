@@ -63,10 +63,12 @@ def test_runtime_lock_pins_all_direct_runtime_dependencies() -> None:
         assert any(line.lower().startswith(f"{package.lower()}==") for line in runtime_lock.splitlines())
         assert any(line.lower().startswith(f"{package.lower()}") for line in requirements.splitlines())
 
+    assert "pillow" not in requirements.lower()
+    assert "pillow==13.0.0" in runtime_lock.lower()
+    assert "pydub" not in requirements.lower()
+    assert "pydub" not in runtime_lock.lower()
     assert "pytest" not in runtime_lock.lower()
     assert "pyinstaller" not in runtime_lock.lower()
-    assert "pydub" not in requirements.lower()
-    assert "pillow" not in requirements.lower()
 
 
 def test_ci_lock_pins_test_and_packaging_tools() -> None:
