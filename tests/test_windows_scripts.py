@@ -59,19 +59,14 @@ def test_runtime_lock_pins_all_direct_runtime_dependencies() -> None:
     requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
     runtime_lock = (ROOT / "requirements-win-py311.lock").read_text(encoding="utf-8")
 
-    for package in (
-        "ttkbootstrap",
-        "matplotlib",
-        "numpy",
-        "playsound",
-        "pydub",
-        "Pillow",
-    ):
+    for package in ("ttkbootstrap", "matplotlib", "numpy", "playsound"):
         assert any(line.lower().startswith(f"{package.lower()}==") for line in runtime_lock.splitlines())
         assert any(line.lower().startswith(f"{package.lower()}") for line in requirements.splitlines())
 
     assert "pytest" not in runtime_lock.lower()
     assert "pyinstaller" not in runtime_lock.lower()
+    assert "pydub" not in requirements.lower()
+    assert "pillow" not in requirements.lower()
 
 
 def test_ci_lock_pins_test_and_packaging_tools() -> None:
