@@ -23,12 +23,12 @@ if exist ".venv\Scripts\python.exe" (
     if errorlevel 1 goto :error
 )
 
-echo [2/6] A atualizar ferramentas pip...
-.venv\Scripts\python.exe -m pip install --upgrade pip setuptools wheel
+echo [2/6] A instalar ferramentas Python fixadas...
+.venv\Scripts\python.exe -m pip install --upgrade -r requirements-toolchain-win-py311.lock
 if errorlevel 1 goto :error
 
-echo [3/6] A instalar dependencias...
-.venv\Scripts\python.exe -m pip install -r requirements.txt
+echo [3/6] A instalar dependencias runtime fixadas...
+.venv\Scripts\python.exe -m pip install -r requirements.txt -c requirements-win-py311.lock
 if errorlevel 1 goto :error
 
 echo [4/6] A verificar consistencia das dependencias...
