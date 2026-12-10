@@ -6,9 +6,15 @@ The checked-in version constraints target **64-bit Windows, CPython 3.11**. The 
 
 The Python patch release is intentionally requested as `3.11` by `actions/setup-python`, rather than freezing the runner to the historical 3.11.9 patch. Security patch updates should remain possible; the dependency constraints do not claim to freeze the interpreter or the hosted Windows image.
 
+## Dependency usage audit
+
+The application source imports `ttkbootstrap`, `matplotlib` and `playsound` directly. `numpy` is retained as an explicit compatibility pin for the Matplotlib numerical stack. Tkinter is part of the Python standard library.
+
+The previous declarations of `pydub` and `Pillow` had no corresponding import or functional use in the current application or test source. They were removed from the runtime requirements and installer smoke test rather than being kept solely because the previous CI imported them. Reintroduce either package only with a code path and test that actually needs it.
+
 ## Files and responsibilities
 
-- `requirements.txt`: direct application/runtime dependency ranges. This remains the human-maintained declaration of runtime packages.
+- `requirements.txt`: direct application/runtime dependency ranges.
 - `requirements-win-py311.lock`: exact runtime package versions and their transitive runtime constraints for Windows CPython 3.11 x64.
 - `requirements-dev.txt`: test-only dependencies, currently pytest.
 - `requirements-build.txt`: Windows packaging dependency declaration, currently PyInstaller.
