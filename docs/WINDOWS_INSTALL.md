@@ -37,12 +37,14 @@ Depois de instalar FFmpeg, abre uma nova consola para atualizar o PATH.
 
 ## Testes
 
-O ambiente de runtime não instala pytest. Para executar os testes, instala as dependências de desenvolvimento:
+O ambiente de runtime não instala pytest. Executa ecu_test.bat: o script instala as dependências de desenvolvimento com versões limitadas pelo requirements-ci-win-py311.lock, valida o ambiente, compila os módulos e executa os testes.
+
+Alternativamente:
 
     .venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c requirements-ci-win-py311.lock
+    .venv\Scripts\python.exe -m pip check
+    .venv\Scripts\python.exe -m compileall -q src tests
     .venv\Scripts\python.exe -m pytest -q tests
-
-Alternativamente, executa ecu_test.bat se o ambiente já tiver pytest.
 
 ## Criar o executável
 
