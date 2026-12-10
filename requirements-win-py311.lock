@@ -1,0 +1,17 @@
+# Windows CPython 3.11 x64 runtime constraints.
+# Resolved package versions observed in Windows CI run #269 (2026-12-08).
+# Update together with requirements.txt after a clean Windows compatibility run.
+Pillow==13.0.0
+contourpy==1.3.3
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.9.4
+numpy==1.26.4
+packaging==26.4
+playsound==1.2.2
+pydub==0.25.1
+pyparsing==3.3.3
+python-dateutil==4.0.0
+ttkbootstrap==2.2.7
+tzdata==2026.6
