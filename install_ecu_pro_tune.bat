@@ -36,7 +36,7 @@ echo [4/6] A verificar consistencia das dependencias...
 if errorlevel 1 goto :error
 
 echo [5/6] A validar imports da aplicacao...
-.venv\Scripts\python.exe -c "import numpy, matplotlib, ttkbootstrap, pydub, PIL, playsound; from src.core.sound_manager import SoundManager; from src.app.dashboard import Dashboard; print('ECU PRO TUNE: dependencias e imports OK')"
+.venv\Scripts\python.exe -c "import numpy, matplotlib, ttkbootstrap, playsound; from src.core.sound_manager import SoundManager; from src.app.dashboard import Dashboard; print('ECU PRO TUNE: dependencias e imports OK')"
 if errorlevel 1 goto :error
 
 echo [6/6] A verificar FFmpeg opcional...
@@ -88,7 +88,7 @@ goto :error
 
 :venv_incompatible
 echo [ERRO] O ambiente .venv existente nao usa Python 3.11.
-echo Renomeia ou remove manualmente a pasta .venv e volta a executar este instalador.
+echo Renomeia ou remove manualmente a pasta .venv e volta a executar o instalador.
 goto :error
 
 :finished
