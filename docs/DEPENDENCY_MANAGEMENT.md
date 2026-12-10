@@ -10,7 +10,7 @@ The Python patch release is intentionally requested as `3.11` by `actions/setup-
 
 The application source imports `ttkbootstrap`, `matplotlib` and `playsound` directly. `numpy` is retained as an explicit compatibility pin for the Matplotlib numerical stack. Tkinter is part of the Python standard library.
 
-The previous declarations of `pydub` and `Pillow` had no corresponding import or functional use in the current application or test source. They were removed from the runtime requirements and installer smoke test rather than being kept solely because the previous CI imported them. Reintroduce either package only with a code path and test that actually needs it.
+`Pillow` has no direct application import, but a clean installation of the pinned GUI dependency set resolves it transitively; it therefore remains pinned in the runtime constraints. `pydub` had no corresponding import or functional use in the current application or test source and was not installed by the clean locked environment, so it was removed from the runtime requirements. Reintroduce it only with a code path and test that actually needs it.
 
 ## Files and responsibilities
 
