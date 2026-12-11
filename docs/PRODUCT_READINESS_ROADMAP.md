@@ -245,3 +245,37 @@ O workflow testa scripts e relatórios sintéticos do validador. Isso verifica a
 ---
 
 **Conclusão desta auditoria:** a main continua estável no SHA indicado e contém os marcos integrados até à GUI simulada do Scheduler. O desenvolvimento posterior de persistência, mapas, validação numérica e infraestrutura CI está distribuído por PRs abertas. A versão 0.1.0 ainda não está pronta para release: faltam integração, validação ponta a ponta e aceitação manual real 14/14.
+
+
+## 12. Actualização de auditoria — 11-12-2026
+
+Esta secção actualiza o snapshot GitHub de 08-12 sem reescrever a evidência histórica acima. A classificação de prontidão do produto mantém-se: **protótipo desktop de gestão/simulação; 0.1.0 não pronta para release**.
+
+### Estado do repositório confirmado em 11-12-2026
+
+| Indicador | Estado observado |
+|---|---:|
+| `main` SHA | `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee` (inalterada) |
+| Pull Requests abertas | 17 |
+| Branches devolvidas na primeira página | 47; inventário total não confirmado |
+| Issues independentes abertas | 0 |
+| GitHub Releases | 0 |
+
+### Reprodutibilidade e segurança — PRs empilhadas
+
+- **#44 — dependências Windows:** Draft/open, base `main`, head `c383d99e8c3db4f6b9951728be443f39f5caa8c7`. Windows CI #274 SUCCESS: 80 testes PASS, 14 warnings, instalador, PyInstaller 6.22.3, EXE, ZIP e SHA-256 verificados.
+- **#45 — auditoria do ambiente fixado:** Draft/open, base na branch da #44, head `ed398b11b7d8b17e0f9fa1eadf5daf58c2ef4c7e`. Security Audit #3 SUCCESS: instala toolchain + runtime + dev/test + build no ambiente isolado, `pip check` PASS e pip-audit reportou `No known vulnerabilities found`. Windows CI #277 SUCCESS no mesmo SHA: 80 testes PASS, 14 warnings, instalador, build, arranque e ZIP verificados.
+- A #45 transporta as melhorias relevantes anteriormente propostas em #25 e #42: Dependabot semanal, upgrades das Actions, auditoria alargada e cobertura de push em branches `fix/**`, `test/**`, `chore/**`, `docs/**`, além de pull requests sem filtro restritivo de branch base.
+- **#25 e #42 foram encerradas como superseded pela #45.** Os respectivos branches foram preservados; não houve merge.
+- A auditoria da #45 é uma verificação temporal do ambiente Python instalado e das dependências transitivas consultadas. Não cobre runner/OS, DLLs nativas, código-fonte ou firmware. O scanner e as suas dependências também são instalados no ambiente isolado de auditoria e entram no inventário auditado.
+- Os ficheiros de constraints continuam sem hashes de wheels/sdists. A versão pinada não é ainda um lock criptograficamente verificado.
+
+### Impacto no roadmap
+
+- A infraestrutura de CI e segurança proposta está validada em branches empilhadas, mas **não está integrada em `main`**.
+- A configuração de CI actualmente integrada em `main` permanece a versão antiga até uma integração aprovada.
+- Os 14 casos de aceitação Windows manual real continuam pendentes; CI sintético não equivale a aceitação 14/14.
+- A consolidação ponta a ponta de perfis, mapas e backups continua prioritária e por integrar.
+- Nenhuma release foi publicada. A versão 0.1.0 continua bloqueada pelos gates de integração, persistência/mapas, aceitação manual e aprovação final.
+
+**Governação:** sem merge, sem alteração da main, sem eliminação de branches, sem release e sem operações ECU/hardware nesta actualização.
