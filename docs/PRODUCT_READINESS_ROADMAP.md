@@ -279,3 +279,54 @@ Esta secção actualiza o snapshot GitHub de 08-12 sem reescrever a evidência h
 - Nenhuma release foi publicada. A versão 0.1.0 continua bloqueada pelos gates de integração, persistência/mapas, aceitação manual e aprovação final.
 
 **Governação:** sem merge, sem alteração da main, sem eliminação de branches, sem release e sem operações ECU/hardware nesta actualização.
+
+
+## 13. Actualização de auditoria — 11-12-2026, 18:17 UTC
+
+Esta secção regista a reconciliação das PRs de mapas e perfis realizada depois do snapshot da secção 12. Não reescreve o histórico anterior.
+
+### Estado GitHub confirmado
+
+| Indicador | Estado |
+|---|---:|
+| `main` SHA | `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee` (inalterada) |
+| Pull Requests abertas | 16 |
+| PRs encerradas nesta reconciliação | #33 (superseded, sem merge) |
+| Branch da #33 | Preservada |
+| PRs #39/#40/#41 | Draft/open, sem merge |
+| PRs #28/#30/#32/#35 | Open, sem merge |
+
+### Reconciliação do contrato perfil → mapa
+
+A PR #33 foi comparada directamente com #35 e #41. A sua implementação inicial procurava qualquer campo string terminado em `.json` e exigia exactamente uma correspondência. Esse contrato foi substituído por uma regra mais restrita:
+
+- Apenas o campo explícito `map` é autoritativo.
+- Strings JSON não relacionadas são ignoradas.
+- Mapas com várias tabelas numéricas não são seleccionados arbitrariamente pela GUI.
+- Referências explícitas inválidas não fazem fallback para arrays numéricos embutidos.
+- Perfis legacy sem `map` mantêm compatibilidade com arrays numéricos inline.
+- A resolução respeita a origem do perfil (template ou perfil do utilizador).
+
+A cadeia #35 → #41 contém a integração no editor e os testes correspondentes. A PR #33 foi encerrada em 11-12-2026 como superseded, com comentário de rastreabilidade; a branch `fix-explicit-profile-map-resolution-20261130` foi preservada. Não houve merge nem eliminação de histórico.
+
+### Evidência de CI por SHA
+
+- PR #28: Windows CI pull_request run `46344861385`, SUCCESS no head `099d62cdc6abf67551886c2e893798ebc9b70339`.
+- PR #30: Windows CI pull_request run `46343737467`, SUCCESS no head `f9f522ed3f183482a82fbbb31b58e3f72930a9eb`.
+- PR #32: Windows CI push run `46356386958`, SUCCESS no head `4d4480b7383e138765a51615df2fccc0b80912ab`; uma execução posterior foi cancelada.
+- PR #35: Windows CI push run `46763920143`, SUCCESS no head `6a2eb53f3dc9e7a4acd7c112481962ebdc98d04a`.
+- PR #39: Windows CI pull_request run `47288032557`, SUCCESS no head `5e4733932d2f47f164c1ccacf41cacf3a0979f7e`; a execução push observada foi cancelada.
+- PR #40: Windows CI push run `47517371846`, SUCCESS no head `f4559d8fe1f1c17a4cf09c1ca9ab23c10939df49`.
+- PR #41: o head original `62448326ce6ae3de84a627a53699bdd46c92915e` não tem execução directa. A validação foi feita num head derivado `6972f9444c5e850cadfa2a7ec27adbbfb40ed6bb`, contendo a alteração funcional da #41 e apenas o workflow Windows CI com triggers de branches de manutenção. Windows push run `48005816621`: SUCCESS, 115 testes PASS, 14 warnings. Isto valida o código funcional nesse head derivado; não cria um check no SHA original da PR #41.
+
+Estes resultados pertencem a execuções e SHAs diferentes; não devem ser somados como uma única suite integrada. As PRs continuam por integrar.
+
+### Próximas prioridades
+
+1. Consolidar #39 → #40 → #41 e validar a cadeia de persistência/restore sem sobrescrita, mantendo ownership de templates e perfis do utilizador.
+2. Consolidar #28 → #32 → #35 com #41 e testar o round-trip perfil → mapa → editor → perfil, incluindo mapas multi-tabela e referências inválidas.
+3. Reconciliar a escrita atómica de perfis da #30 com a cadeia de restore antes de qualquer integração.
+4. Avançar para hashes de artefactos das dependências apenas depois de provar a compatibilidade Windows CPython 3.11 e a instalação com `--require-hashes`.
+5. Manter pendentes os 14 testes manuais reais Windows.
+
+**Conclusão:** a #33 já não é uma implementação concorrente aberta; a cadeia #35/#41 define o contrato actual. A main continua inalterada e a versão 0.1.0 não está pronta para release. Sem merge, sem release e sem operações ECU/hardware.
