@@ -39,6 +39,13 @@ class MapEditor(ttk.Frame):
         self.scroll.pack(side=RIGHT, fill=Y)
         self.new_map()
 
+    def set_values(self, values: list[float]) -> None:
+        self.new_map(len(values))
+        for entry, value in zip(self.entries, values):
+            entry.delete(0, "end")
+            entry.insert(0, f"{value:g}")
+        self.status.configure(text="Mapa carregado localmente; sem operação ECU.")
+
     def new_map(self, count: int = 32) -> None:
         for child in self.inner.winfo_children():
             child.destroy()
