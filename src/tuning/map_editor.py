@@ -48,7 +48,14 @@ class MapEditor(ttk.Frame):
         return [float(entry.get().replace(",", ".")) for entry in self.entries]
 
     def clamp_values(self) -> None:
-        values = [clamp(v, -100.0, 100.0) for v in self.read_values()]
+        try:
+            values = [clamp(value, -100.0, 100.0) for value in self.read_values()]
+        except ValueError:
+            self.status.configure(
+                text="Não foi possível aplicar limites: introduz apenas valores numéricos finitos."
+            )
+            return
+
         for entry, value in zip(self.entries, values):
             entry.delete(0, "end")
             entry.insert(0, f"{value:.3f}")
