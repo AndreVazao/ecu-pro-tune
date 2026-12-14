@@ -128,20 +128,36 @@ class TuningPanel(ttk.Frame):
             return
         user_owned, filename = selected
         try:
-            self.ecu.load_profile(filename, user_owned=user_owned)
-            arrays = self.ecu.list_numeric_arrays(filename, user_owned=user_owned)
+            profile_data = self.ecu.load_profile(filename, user_owned=user_owned)
+            if "map" in profile_data:
+                map_filename, arrays = self.ecu.resolve_profile_map(
+                    filename, user_owned=user_owned
+                )
+                if len(arrays) != 1:
+                    raise ValueError(
+                        f"O mapa '{map_filename}' contém {len(arrays)} tabelas numéricas; "
+                        "a selecção da tabela ainda não está definida no perfil."
+                    )
+            else:
+                # Legacy profiles without an explicit map may still contain
+                # inline numeric arrays.
+                arrays = self.ecu.list_numeric_arrays(
+                    filename, user_owned=user_owned
+                )
+
+            if not arrays:
+                raise ValueError("O perfil não contém arrays numéricos válidos.")
+            first = next(iter(arrays.values()))
+            self.map_editor.new_map(len(first))
+            for entry, value in zip(self.map_editor.entries, first):
+                entry.delete(0, "end")
+                entry.insert(0, str(value))
             self.log.info(
                 "Perfil local carregado (%s): %s",
                 "utilizador" if user_owned else "template",
                 filename,
             )
             self.sound.play_profile_load()
-            if arrays:
-                first = next(iter(arrays.values()))
-                self.map_editor.new_map(len(first))
-                for entry, value in zip(self.map_editor.entries, first):
-                    entry.delete(0, "end")
-                    entry.insert(0, str(value))
             for _ in range(12):
                 self.graph.update(random.uniform(0, 100))
         except Exception as exc:
@@ -149,7 +165,7 @@ class TuningPanel(ttk.Frame):
             self.sound.play_error()
             messagebox.showerror(
                 "Erro ao carregar perfil",
-                f"Não foi possível carregar {filename}.\n\n{exc}",
+                f"Não foi possível carregar {filename}.\\n\\n{exc}",
                 parent=self.winfo_toplevel(),
             )
 
