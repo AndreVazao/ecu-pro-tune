@@ -23,12 +23,12 @@ if exist ".venv\Scripts\python.exe" (
     if errorlevel 1 goto :error
 )
 
-echo [2/6] A atualizar ferramentas pip...
-.venv\Scripts\python.exe -m pip install --upgrade pip setuptools wheel
+echo [2/6] A instalar ferramentas Python fixadas...
+.venv\Scripts\python.exe -m pip install --upgrade -r requirements-toolchain-win-py311.lock
 if errorlevel 1 goto :error
 
-echo [3/6] A instalar dependencias...
-.venv\Scripts\python.exe -m pip install -r requirements.txt
+echo [3/6] A instalar dependencias runtime fixadas...
+.venv\Scripts\python.exe -m pip install -r requirements.txt -c requirements-win-py311.lock
 if errorlevel 1 goto :error
 
 echo [4/6] A verificar consistencia das dependencias...
@@ -36,7 +36,7 @@ echo [4/6] A verificar consistencia das dependencias...
 if errorlevel 1 goto :error
 
 echo [5/6] A validar imports da aplicacao...
-.venv\Scripts\python.exe -c "import numpy, matplotlib, ttkbootstrap, pydub, PIL, playsound; from src.core.sound_manager import SoundManager; from src.app.dashboard import Dashboard; print('ECU PRO TUNE: dependencias e imports OK')"
+.venv\Scripts\python.exe -c "import numpy, matplotlib, ttkbootstrap, playsound; from src.core.sound_manager import SoundManager; from src.app.dashboard import Dashboard; print('ECU PRO TUNE: dependencias e imports OK')"
 if errorlevel 1 goto :error
 
 echo [6/6] A verificar FFmpeg opcional...
@@ -88,7 +88,7 @@ goto :error
 
 :venv_incompatible
 echo [ERRO] O ambiente .venv existente nao usa Python 3.11.
-echo Renomeia ou remove manualmente a pasta .venv e volta a executar este instalador.
+echo Renomeia ou remove manualmente a pasta .venv e volta a executar o instalador.
 goto :error
 
 :finished
