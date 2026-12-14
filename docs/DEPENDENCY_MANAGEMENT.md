@@ -42,16 +42,29 @@ python -m pip check
 python -m pytest -q
 ```
 
+## Security audit coverage
+
+The dependency security workflow builds a fresh isolated environment from the same three inputs used by the Windows CI:
+
+1. `requirements-toolchain-win-py311.lock` installs the pinned pip/setuptools/wheel bootstrap tools.
+2. `requirements-dev.txt` and `requirements-build.txt`, constrained by `requirements-ci-win-py311.lock`, install the runtime, test and packaging dependency graph.
+3. `pip check` verifies dependency metadata consistency.
+4. The pinned `pypa/gh-action-pip-audit` action audits the resulting environment, including installed transitive packages and bootstrap tools, against the configured vulnerability service.
+
+The audit runs for pull requests, pushes to main, weekly on schedule and manual dispatch. The action is pinned to immutable commit `1220774d901786e6f652ae159f7b6bc8fea6d266` (release v1.1.0). A successful result is a time-specific check against the vulnerability database; it is not a guarantee that packages are vulnerability-free.
+
+The original PR #25 workflow audited only `requirements.txt`. It must not be described as auditing the locked test/build/toolchain environment. This workflow closes that coverage gap once the stacked change is integrated. Dependabot remains responsible for proposing updates; it does not replace vulnerability scanning.
+
 ## Controlled update procedure
 
 1. Change direct dependency ranges in `requirements.txt` only when there is a concrete compatibility or security reason.
 2. Update the runtime pins in `requirements-win-py311.lock` and the test/build pins in `requirements-ci-win-py311.lock` together. Update bootstrap pins separately in `requirements-toolchain-win-py311.lock`.
 3. Run the installer smoke, full tests, PyInstaller build, packaged startup and release ZIP verification on Windows CPython 3.11.
-4. Run `pip check` and the dependency vulnerability audit against both the declared runtime requirements and the pinned CI/build set. Review advisories before changing versions.
-5. Record the exact CI run, Python version, resolved versions and test/build outcome in the PR. Do not silently regenerate pins in a normal feature change.
+4. Run the security audit workflow against the exact locked CI environment. Review advisories before changing versions.
+5. Record the exact CI run, Python version, resolved versions and test/build/audit outcome in the PR. Do not silently regenerate pins in a normal feature change.
 
-## Security and reproducibility limits
+## Reproducibility and security limits
 
-These files pin package **versions**, including transitive dependencies, but do not yet include wheel/sdist hashes. They therefore improve repeatability and prevent unreviewed version drift, but they are not a cryptographic, hash-verified lock. They also do not freeze the Python patch release, Windows hosted image, compiler/toolchain image, or external services. A future hash-lock phase should generate and validate hashes for all supported Windows artifacts before enabling `--require-hashes`.
+These files pin package **versions**, including transitive dependencies, but do not yet include hashes of wheels/sdists. They improve repeatability and prevent unreviewed version drift, but they are not a cryptographic, hash-verified lock. They also do not freeze the Python patch release, Windows hosted image, compiler/toolchain image, or external services. A future hash-lock phase should generate and validate hashes for all supported Windows artifacts before enabling `--require-hashes`.
 
-The current CI vulnerability audit in PR #25 audits `requirements.txt` as declared runtime dependencies. The pinned build/test set must also be included in the security-audit policy before release readiness is claimed. No version pin or successful `pip-audit` run is a guarantee of zero vulnerabilities.
+The security audit checks the installed package graph represented by the locked CI environment at the time of each run. It does not audit the Windows runner image, operating system, native DLLs, application source code, or ECU firmware. No version pin or successful audit is a guarantee of zero vulnerabilities.
