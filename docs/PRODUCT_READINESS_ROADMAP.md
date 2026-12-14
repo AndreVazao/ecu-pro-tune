@@ -24,7 +24,7 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 | Logs | Implementados | Rotação UTF-8; falhas de callback/storage do Scheduler registadas com traceback; callbacks falhados permanecem pendentes para nova tentativa |
 | Instalação | CI validado | smoke do instalador em Windows CI; instalação no PC de utilizador por confirmar |
 | Build / pacote | CI validado | PyInstaller onedir, metadados Windows, ZIP, manifest e SHA-256 |
-| Aceitação manual | PENDENTE | 14 casos; não existe relatório de aceitação real 14/14 PASS no repositório |
+| Aceitação manual | PENDENTE | 15 casos; não existe relatório de aceitação real 15/15 PASS no repositório |
 | Release publicada | NÃO | API de GitHub Releases devolveu lista vazia nesta auditoria |
 | Hardware ECU | FORA DO ÂMBITO ATUAL | Sem driver de escrita, flash ou programação; nenhuma validação física efetuada |
 
@@ -84,14 +84,14 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 - [x] Regressão de renderização confirma que RPM e LOAD são desenhados como séries independentes por `_draw_chart()` (PR #38).
 - [x] Scheduler disponível na GUI para listar, criar, actualizar a listagem e cancelar agendamentos; callbacks apenas simulados e sem edição de entradas.
 - [ ] Completar o fluxo de mapas: guardar, listar, carregar e associar explicitamente o mapa ao perfil; PRs #28/#32/#33/#35 permanecem em stack.
-- [ ] Executar aceitação interactiva dos 14 casos em Windows real; não aceitar relatórios sintéticos como prova.
+- [ ] Executar aceitação interactiva dos 15 casos em Windows real; não aceitar relatórios sintéticos como prova.
 
 ### Gate C — Instalação e distribuição
 
 - [x] Installer smoke em runner Windows.
 - [x] CI verifica Python 3.11, dependências, imports, construção Tk, PyInstaller, metadados EXE, arranque breve, ZIP, manifest e SHA-256.
 - [ ] Instalar e operar o pacote num Windows de utilizador final, incluindo extracção em caminho com espaços e operação prolongada.
-- [ ] Relatório manual real 14/14 PASS e gate de prontidão da mesma versão.
+- [ ] Relatório manual real 15/15 PASS e gate de prontidão da mesma versão.
 - [ ] Rever release notes, pacote e checksum; publicar apenas após aprovação explícita.
 
 ### Gate D — Segurança e limites de produto
@@ -109,9 +109,16 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 3. **Fechar a integridade de dados:** rever #27, #30 e #34, mais a semântica local da #29; integrar apenas após revisão e CI do head final.
 4. **Modernizar CI e dependências:** rever PR #25 (Actions Node 24, Dependabot e pip-audit); decidir lockfile/reprodutibilidade sem actualizar dependências silenciosamente.
 5. **Persistência Windows:** preparar proposta de migração para `%LOCALAPPDATA%\\ECUProTune`, preservação e rollback; aguardar aprovação antes de alterar caminhos.
-6. **Aceitação manual:** executar os 14 casos em Windows de utilizador final e registar evidências reais; não converter CI em aceitação manual.
-7. **Release 0.1.0:** só depois dos gates A–C, revisão humana, relatório manual 14/14 PASS e aprovação explícita.
+6. **Aceitação manual:** executar os 15 casos em Windows de utilizador final e registar evidências reais; não converter CI em aceitação manual.
+7. **Release 0.1.0:** só depois dos gates A–C, revisão humana, relatório manual 15/15 PASS e aprovação explícita.
 
 ## Regra de conclusão
 
-A prontidão 0.1.0 só é declarada quando os gates A–C estiverem satisfeitos, a aceitação manual real for 14/14 PASS, o relatório tiver evidência e o pacote/version/hash corresponderem. CI verde, preview, artefacto temporário ou testes sintéticos, isoladamente, não equivalem a release aceite. Não publicar tag/release nem iniciar hardware sem aprovação explícita.
+A prontidão 0.1.0 só é declarada quando os gates A–C estiverem satisfeitos, a aceitação manual real for 15/15 PASS, o relatório tiver evidência e o pacote/version/hash corresponderem. CI verde, preview, artefacto temporário ou testes sintéticos, isoladamente, não equivalem a release aceite. Não publicar tag/release nem iniciar hardware sem aprovação explícita.
+
+
+## Extensão da aceitação manual — Scheduler GUI (PR #24)
+
+- O plano passa a conter 15 casos; o novo caso 15 cobre criação, estado PENDENTE, cancelamento, conclusão do callback simulado e confirmação de que não ocorre qualquer acção física na ECU.
+- Recorder, validator e harness de integração PowerShell acompanham os 15 IDs/títulos e os totais recalculados.
+- A aceitação real continua PENDENTE até os 15 casos serem executados no Windows físico do utilizador e documentados; os relatórios sintéticos do CI não contam como aceitação.
