@@ -134,3 +134,12 @@ A revisão da integração do lote 2 identificou regressões face à main do lot
 - Preservar integralmente as funcionalidades do lote 2: gravação/listagem/carregamento de mapas, integração com o editor e ownership dos backups. A reconciliação não deve substituir ficheiros inteiros de funcionalidades posteriores por versões históricas.
 
 A baseline observada pelo utilizador na main 106bce1 foi 154 testes; a expectativa após repor as 13 parametrizações/testes removidos é 167. Esta contagem só será declarada confirmada depois do CI da PR e do CI da nova main terminarem. Nenhuma aceitação manual Windows é inferida a partir do CI.
+
+## 2026-12-14 — recuperação segura de backups na interface (PR #40)
+
+- A interface de tuning distingue templates distribuídos em `configs/` de perfis do utilizador em `runtime/profiles/`; perfis restaurados são carregados apenas do armazenamento do utilizador.
+- O fluxo de restauro apresenta a cópia disponível, pré-visualiza o destino e pede confirmação antes de criar ou substituir um perfil do utilizador.
+- A substituição exige opção explícita; a publicação de novos perfis usa criação atómica sem sobrescrita concorrente.
+- Temporários de restauro abandonados só são removidos quando correspondem ao padrão dedicado e ultrapassam a janela de segurança de 24 horas.
+- A biblioteca local de mapas, a resolução explícita perfil→mapa e a validação local de perfis permanecem preservadas.
+- Âmbito estritamente local/simulado: nenhum template distribuído é alterado; nenhuma comunicação, escrita ou flash ECU é executado.

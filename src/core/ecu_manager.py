@@ -7,7 +7,7 @@ from typing import Any
 
 from src.core.logger import setup_logger
 from src.utils.json_utils import strict_json_loads
-from src.utils.paths import CONFIGS_DIR, MAPS_DIR
+from src.utils.paths import CONFIGS_DIR, MAPS_DIR, PROFILES_DIR
 
 
 logger = setup_logger("ecu_manager")
@@ -17,7 +17,9 @@ class ECUManager:
     def __init__(self) -> None:
         self.logger = logger
 
-    def load_profile(self, profile_filename: str) -> dict[str, Any]:
+    def load_profile(
+        self, profile_filename: str, *, user_owned: bool = False
+    ) -> dict[str, Any]:
         if (
             not isinstance(profile_filename, str)
             or Path(profile_filename).name != profile_filename
@@ -27,7 +29,10 @@ class ECUManager:
         ):
             raise ValueError("Nome de perfil inválido.")
 
-        profile_path = CONFIGS_DIR / profile_filename
+        profile_dir = PROFILES_DIR if user_owned else CONFIGS_DIR
+        profile_path = profile_dir / profile_filename
+        if profile_path.is_symlink():
+            raise ValueError("O perfil não pode ser um link simbólico.")
         if not profile_path.is_file():
             raise FileNotFoundError(f"Perfil não encontrado: {profile_path}")
 
@@ -95,9 +100,11 @@ class ECUManager:
         )
         return True, []
 
-    def resolve_profile_map(self, profile_filename: str) -> tuple[str, dict[str, list[float]]]:
-        """Resolve the profile's explicit 'map' filename, never guessing other JSON fields."""
-        profile = self.load_profile(profile_filename)
+    def resolve_profile_map(
+        self, profile_filename: str, *, user_owned: bool = False
+    ) -> tuple[str, dict[str, list[float]]]:
+        """Resolve only the explicit profile 'map' reference; never guess other JSON fields."""
+        profile = self.load_profile(profile_filename, user_owned=user_owned)
         filename = profile.get("map")
         if not isinstance(filename, str) or not filename:
             raise ValueError("O perfil não contém uma referência explícita 'map' válida.")
@@ -118,8 +125,10 @@ class ECUManager:
             raise ValueError("O mapa não contém arrays numéricos válidos.")
         return filename, arrays
 
-    def list_numeric_arrays(self, profile_filename: str) -> dict[str, list[float]]:
-        profile = self.load_profile(profile_filename)
+    def list_numeric_arrays(
+        self, profile_filename: str, *, user_owned: bool = False
+    ) -> dict[str, list[float]]:
+        profile = self.load_profile(profile_filename, user_owned=user_owned)
         arrays: dict[str, list[float]] = {}
 
         for key, value in profile.items():
