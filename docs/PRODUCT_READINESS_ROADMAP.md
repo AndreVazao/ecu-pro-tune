@@ -122,3 +122,15 @@ A prontidão 0.1.0 só é declarada quando os gates A–C estiverem satisfeitos,
 - O plano passa a conter 15 casos; o novo caso 15 cobre criação, estado PENDENTE, cancelamento, conclusão do callback simulado e confirmação de que não ocorre qualquer acção física na ECU.
 - Recorder, validator e harness de integração PowerShell acompanham os 15 IDs/títulos e os totais recalculados.
 - A aceitação real continua PENDENTE até os 15 casos serem executados no Windows físico do utilizador e documentados; os relatórios sintéticos do CI não contam como aceitação.
+
+## Correcção de regressões — lote 2 (14-12-2026)
+
+A revisão da integração do lote 2 identificou regressões face à main do lote 1 (457fabbb0c4e3bc3d1abde4764b61ba5bdbd7310). A main de referência desta correcção é 106bce1b1f4128b16c0c4dc1da1d51aa80a263ab.
+
+- Restaurar a gravação atómica de perfis: temporário único no directório de destino, escrita UTF-8, flush, fsync, fecho antes de replace e limpeza em falha; repor documento e três testes dedicados.
+- Restaurar a protecção da acção Aplicar limites no editor: valores NaN/±Infinity e outros valores inválidos não podem escapar como excepção da interface; o editor apresenta erro e mantém os valores introduzidos.
+- Restaurar o teste de regressão que prova que RPM e LOAD são desenhados como séries independentes, bem como os testes de finitude numérica e limites do core.
+- Manter o plano de aceitação Windows com 15 casos em documento, recorder, validator e harness PowerShell. O caso 15 cobre Scheduler GUI exclusivamente em simulação.
+- Preservar integralmente as funcionalidades do lote 2: gravação/listagem/carregamento de mapas, integração com o editor e ownership dos backups. A reconciliação não deve substituir ficheiros inteiros de funcionalidades posteriores por versões históricas.
+
+A baseline observada pelo utilizador na main 106bce1 foi 154 testes; a expectativa após repor as 13 parametrizações/testes removidos é 167. Esta contagem só será declarada confirmada depois do CI da PR e do CI da nova main terminarem. Nenhuma aceitação manual Windows é inferida a partir do CI.
