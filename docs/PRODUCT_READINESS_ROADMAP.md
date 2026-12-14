@@ -81,6 +81,7 @@ Este documento acompanha o produto completo, não apenas uma PR ou branch. Os es
 
 - [x] Modos Performance e Showcase.
 - [x] Dashboard de simulação com RPM e load em séries distintas, escalas explícitas e janela nominal de 36 s.
+- [x] Regressão de renderização confirma que RPM e LOAD são desenhados como séries independentes por `_draw_chart()` (PR #38).
 - [x] Scheduler disponível na GUI para listar, criar, actualizar a listagem e cancelar agendamentos; callbacks apenas simulados e sem edição de entradas.
 - [ ] Completar o fluxo de mapas: guardar, listar, carregar e associar explicitamente o mapa ao perfil; PRs #28/#32/#33/#35 permanecem em stack.
 - [ ] Executar aceitação interactiva dos 14 casos em Windows real; não aceitar relatórios sintéticos como prova.
