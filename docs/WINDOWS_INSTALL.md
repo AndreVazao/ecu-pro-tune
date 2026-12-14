@@ -18,8 +18,10 @@ O projeto está validado em Python 3.11 pelo pipeline Windows do GitHub Actions.
 1. Descarrega ou clona o repositório.
 2. Abre a pasta raiz do ECU Pro Tune.
 3. Executa install_ecu_pro_tune.bat.
-4. O instalador cria .venv, instala requirements.txt, executa pip check e valida os imports centrais.
+4. O instalador cria .venv, fixa pip/setuptools/wheel, instala os requisitos runtime usando requirements-win-py311.lock como constraints, executa pip check e valida os imports centrais.
 5. Se o instalador encontrar uma .venv de outra versão Python, não a apaga. Renomeia-a manualmente e volta a executar.
+
+As versões runtime e transitivas são fixadas para Windows CPython 3.11 x64. A versão patch do Python continua a ser a versão 3.11 mais recente disponibilizada pelo Python Launcher; a imagem Windows também é gerida pelo fornecedor do runner.
 
 Para iniciar:
 
@@ -35,17 +37,18 @@ Depois de instalar FFmpeg, abre uma nova consola para atualizar o PATH.
 
 ## Testes
 
-Executa ecu_test.bat para validar a versão Python, dependências, compilação e testes automatizados.
+O ambiente de runtime não instala pytest. Executa ecu_test.bat: o script instala as dependências de desenvolvimento com versões limitadas pelo requirements-ci-win-py311.lock, valida o ambiente, compila os módulos e executa os testes.
 
 Alternativamente:
 
+    .venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c requirements-ci-win-py311.lock
     .venv\Scripts\python.exe -m pip check
     .venv\Scripts\python.exe -m compileall -q src tests
     .venv\Scripts\python.exe -m pytest -q tests
 
 ## Criar o executável
 
-Executa build_exe.bat.
+Executa build_exe.bat. O script instala PyInstaller e as suas dependências com versões limitadas pelo requirements-ci-win-py311.lock e confirma a versão 6.22.3 antes de construir.
 
 O resultado é:
 

@@ -1,0 +1,5 @@
+# Bootstrap tools observed in Windows CI run #269 (2026-12-08).
+# Keep this set explicit; update only with a passing Windows build.
+pip==26.3
+setuptools==84.2.1
+wheel==0.48.0
