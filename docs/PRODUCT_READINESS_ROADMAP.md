@@ -330,3 +330,67 @@ Estes resultados pertencem a execuções e SHAs diferentes; não devem ser somad
 5. Manter pendentes os 14 testes manuais reais Windows.
 
 **Conclusão:** a #33 já não é uma implementação concorrente aberta; a cadeia #35/#41 define o contrato actual. A main continua inalterada e a versão 0.1.0 não está pronta para release. Sem merge, sem release e sem operações ECU/hardware.
+
+
+## 14. Reconciliação GitHub — 14-12-2026, 11:35 UTC
+
+Esta secção substitui qualquer snapshot anterior para o estado actual do repositório. As secções anteriores são histórico datado, não o estado de hoje.
+
+### Estado integrado e inventário
+
+- Repositório: `AndreVazao/ecu-pro-tune`, público; default branch `main`.
+- Main: `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`, commit `docs: mark scheduler GUI readiness milestone`, datado de 26-11-2026. Não foi alterada nesta reconciliação.
+- Pull Requests abertas: **16** — #24, #26, #28, #29, #30, #32, #35, #36, #37, #38, #39, #40, #41, #43, #44 e #45. Todas permanecem unmerged.
+- Issues independentes abertas: **0** (pesquisa GitHub filtrada por `is:issue is:open`).
+- GitHub Releases: **0** (endpoint de releases devolveu lista vazia).
+- Aceitação manual Windows no PC do utilizador: **PENDENTE**. Os testes sintéticos do CI não são aceitação manual. Não há autorização para ECU física, flashing ou escrita de calibração.
+
+### PRs abertas — estado por head exacto
+
+| PR | Base | Head SHA | Estado | CI no head exacto | Mergeable |
+|---:|---|---|---|---|---|
+| #24 | main | `0a6d1bdb03576ecb9d37e4df93bf704ca99a13df` | open, ready | Windows CI PR run 45933409524 SUCCESS | true |
+| #26 | main | `7af70f6930c3eef55d3ad23a59c6166502cf62f7` | open, draft | Windows CI PR run 45952955478 SUCCESS | true |
+| #28 | main | `099d62cdc6abf67551886c2e893798ebc9b70339` | open, draft | Windows CI PR run 46344861385 SUCCESS | true |
+| #29 | main | `5a26c0890796d8ff1e8ed91cdad60a41a68e163a` | open, draft | Windows CI PR run 46344281152 SUCCESS | true |
+| #30 | main | `f9f522ed3f183482a82fbbb31b58e3f72930a9eb` | open, ready | Windows CI PR run 46343737467 SUCCESS | true |
+| #32 | #28 branch | `4d4480b7383e138765a51615df2fccc0b80912ab` | open, draft | Windows CI push run 46356386958 SUCCESS; later run 46710475737 cancelled | true |
+| #35 | #32 branch | `6a2eb53f3dc9e7a4acd7c112481962ebdc98d04a` | open, draft | Windows CI push run 46763920143 SUCCESS | true |
+| #36 | main | `d63702b8cf062ae639dcaaa9d2d31b0019fd7f49` | open, ready | Windows CI PR run 46798562851 SUCCESS | true |
+| #37 | main | `54a8c4d4f722afe0326986812189392d4ee5bc47` | open, draft | No workflow run found for this exact head | true |
+| #38 | main | `dbc0a234f456715fb3d5f0bb5cbd28db4615e8c3` | open, ready | Windows CI PR run 47258383462 SUCCESS | true |
+| #39 | main | `5e4733932d2f47f164c1ccacf41cacf3a0979f7e` | open, draft | Windows CI PR run 47288032557 SUCCESS; push run 47513394783 cancelled | true |
+| #40 | #39 branch | `f4559d8fe1f1c17a4cf09c1ca9ab23c10939df49` | open, draft | Windows CI push run 47517371846 SUCCESS | true |
+| #41 | #40 branch | `62448326ce6ae3de84a627a53699bdd46c92915e` | open, draft | No workflow run found for this exact head; a derived SHA is not equivalent | true |
+| #43 | main | `7d55fe83c7241af3dbb409217a46082720dbe2e7` | open, draft | Windows CI PR run 48845676395 SUCCESS | true |
+| #44 | main | `c383d99e8c3db4f6b9951728be443f39f5caa8c7` | open, draft | Windows CI PR run 48491101125 SUCCESS | true |
+| #45 | #44 branch | `ed398b11b7d8b17e0f9fa1eadf5daf58c2ef4c7e` | open, draft | Windows CI PR run 48766987685 SUCCESS; Dependency Audit run 48766987673 SUCCESS | true |
+
+`mergeable=true` é o valor reportado pela API no momento da consulta. Para cada head, a comparação com a main encontrou `ahead` e `behind=0`; isto é uma fotografia de ausência de divergência em relação à main, não substitui a revisão de cada stack nem garante que um PR empilhado possa ser integrado fora de ordem. Nos PRs stacked, a base correcta é a branch indicada na tabela.
+
+### Lote 1 — revisão de prontidão (sem merge)
+
+- **#24 — PRONTA TECNICAMENTE, sujeita à decisão do André.** CI Windows verde no head exacto; base main sem behind; diff limitado a documentação/testes do plano de aceitação e explicita Scheduler apenas simulado. Actualiza a aceitação de 14 para 15 casos; o caso novo continua por executar no Windows real.
+- **#30 — PRONTA TECNICAMENTE, sujeita à decisão do André.** CI Windows verde no head exacto; gravação de perfil JSON usa temporário exclusivo no mesmo directório, flush/fsync, fecha antes de replace e limpa temporário em falha. Testes cobrem substituição, falha fsync e nomes temporários distintos. Sem migração de dados ou operação ECU.
+- **#36 — PRONTA TECNICAMENTE, sujeita à decisão do André.** CI Windows verde no head exacto; rejeita NaN/±Infinity, booleanos e inteiros demasiado grandes no editor/validador; testes de regressão incluídos. Não escreve ECU.
+- **#38 — PRONTA TECNICAMENTE, sujeita à decisão do André.** CI Windows verde no head exacto; acrescenta teste de regressão que verifica desenho de séries RPM e LOAD independentes. Não altera aquisição de dados nem introduz telemetria real.
+
+Em todos os quatro, a API reporta mergeable=true, base main e comparação sem commits da main em falta. Não foram encontrados CI failures nos heads exactos. Esta classificação é revisão técnica preliminar; o André mantém a decisão de merge. Nenhum merge foi executado.
+
+### Cadeias e ordem de integração proposta
+
+1. **Lote 1 independente, ordem proposta #24 → #30 → #36 → #38.** Todos apontam directamente para main. Após cada merge, revalidar o PR seguinte contra a main actualizada e executar CI no novo contexto; não presumir que os checks anteriores cobrem a nova base.
+2. **Mapas: #28 → #32 → #35.** Só depois de validar o lote base e rever o round-trip guardar → listar → carregar → associar perfil → editar. #41 tem dependência cruzada com a cadeia rollback (#39 → #40 → #41); resolver a integração conjunta antes de integrar #35/#41.
+3. **Rollback/persistência: #39 → #40 → #41.** Bloqueado por prova de ownership template/utilizador, prevenção de sobrescrita, backup/restauro e identidade explícita do mapa; #41 não tem CI no seu head exacto.
+4. **Dependentes independentes de produto: #26 e #29.** Integrar após revisão própria e CI na base actualizada; ambos têm CI verde nos heads consultados.
+5. **Auditoria documental: #43.** Pode ser integrada depois de actualizar este snapshot e validar o novo head; não deve preceder o código que documenta.
+6. **Build/segurança: #44 → #45.** #45 depende de #44; manter constraints sem hashes identificadas como limitação até provar instalação Windows CPython 3.11 com `--require-hashes`.
+
+### Correcção de proveniência dos relatórios
+
+- A consulta ao GitHub confirma a main em `574813fb3ad8f90ad5f34af0a7fd2967c2c8d4ee`; a mensagem é `docs: mark scheduler GUI readiness milestone`.
+- A pesquisa de commits no repositório ECU ProTune por `3c3f` não devolveu resultados. Não há evidência GitHub que permita atribuir `3c3f…` a este repositório, a outra branch ou a outro repositório. A origem fica **não identificada**; os relatórios que o apresentaram como main deste produto estavam errados/não verificados.
+- As contagens de testes 92→97 também não foram acompanhadas de run IDs, head SHAs ou logs que as liguem aos 16 PRs actuais. Não podem ser tratadas como resultados deste repositório. Só publicar contagens quando forem lidas dos logs de um workflow concluído, associado ao SHA completo indicado.
+- Regra de reporte daqui em diante: inventário via API GitHub no momento da missão; cada CI citado com run ID, evento, conclusão e head SHA exacto; distinguir PR event de push; nunca transferir resultados de SHA derivado para o head original; não inferir merges; registar "não encontrado/não verificado" quando a API não devolver evidência.
+
+**Conclusão:** 16 PRs abertas, zero issues independentes, zero releases, main inalterada, lote 1 tecnicamente pronto para decisão humana. #37 e #41 não têm CI no head exacto. A aceitação manual Windows continua pendente e bloqueia a prontidão final 0.1.0. Sem merges, sem releases, sem alteração de hardware ou ECU.
