@@ -341,3 +341,11 @@ A aplicação atual é gestão, visualização e simulação. Não existe driver
 - O CI #236 também passou no código da correcção (87 testes PASS, 14 warnings, 4,13 s). O #237 revalidou a actualização documental anterior.
 - O Windows CI ainda emite aviso Node.js 20 para actions v4/v5/v4; PR #25 propõe a modernização Node 24 e pip-audit, ainda não integrada.
 - A revisão humana da PR #36 permanece pendente. Não houve merge, release, instalação no PC do utilizador ou validação em hardware real.
+
+
+## Aceitação manual Windows — extensão para 15 casos (PR #24)
+
+- O plano `docs/ACCEPTANCE_TEST_WINDOWS.md` passa de 14 para 15 casos, acrescentando o caso Scheduler GUI (simulação): criar agendamento futuro, confirmar PENDENTE, cancelar, observar callback simulado como CONCLUÍDO e confirmar ausência de acção ECU/hardware.
+- `record_windows_acceptance.ps1`, `validate_windows_acceptance.ps1` e o harness PowerShell passam a exigir 15 IDs/títulos e totais consistentes.
+- O CI usa apenas uma fixture sintética 15/15 para testar o validador. A aceitação manual real permanece PENDENTE até execução dos 15 casos no Windows do utilizador.
+- A PR #24 não altera a lógica do Scheduler nem adiciona escrita, flash ou comunicação física com ECU.
