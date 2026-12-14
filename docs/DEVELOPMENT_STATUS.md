@@ -1,3 +1,9 @@
+## 2026-12-14 — validação local de perfis (PR #29)
+
+- `ECUManager.apply_profile()` valida apenas o ficheiro do perfil e as referências locais aos mapas; não aplica calibração nem comunica com a ECU.
+- A mensagem de log explicita que a operação é validação local e que nenhuma operação ECU foi executada.
+- Teste de regressão confirma o resultado e a mensagem; permanece no âmbito local/simulado, sem hardware.
+
 ## 2026-12-14 — biblioteca local de mapas (PR #32)
 
 - A PR #32 acrescenta o serviço `MapLibrary` para listar e carregar mapas JSON locais, validando nomes, estrutura, valores finitos e intervalo suportado; a leitura usa o parser JSON estrito e não altera o ficheiro de origem.
