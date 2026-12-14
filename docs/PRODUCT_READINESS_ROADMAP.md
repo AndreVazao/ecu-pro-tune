@@ -122,6 +122,7 @@ A prontidão 0.1.0 só é declarada quando os gates A–C estiverem satisfeitos,
 - O plano passa a conter 15 casos; o novo caso 15 cobre criação, estado PENDENTE, cancelamento, conclusão do callback simulado e confirmação de que não ocorre qualquer acção física na ECU.
 - Recorder, validator e harness de integração PowerShell acompanham os 15 IDs/títulos e os totais recalculados.
 - A aceitação real continua PENDENTE até os 15 casos serem executados no Windows físico do utilizador e documentados; os relatórios sintéticos do CI não contam como aceitação.
+
 ## Correcção de regressões — lote 2 (14-12-2026)
 
 A revisão da integração do lote 2 identificou regressões face à main do lote 1 (457fabbb0c4e3bc3d1abde4764b61ba5bdbd7310). A main de referência desta correcção é 106bce1b1f4128b16c0c4dc1da1d51aa80a263ab.
