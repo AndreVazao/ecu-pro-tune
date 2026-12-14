@@ -9,7 +9,7 @@ Aplicação desktop Python para gestão visual de perfis de calibração automó
 - Modos Performance e Showcase.
 - Dashboard com telemetria simulada.
 - Gestor de perfis e mapas.
-- Editor de mapa numérico com validação.
+- Editor de mapa numérico com validação e gravação local de mapas sem sobrescrever ficheiros existentes.
 - Gráfico live com matplotlib.
 - Backup de perfis e rollback.
 - Scheduler com persistência validada, gestão GUI para listar/criar/cancelar e callback exclusivamente simulado.
@@ -70,4 +70,4 @@ O build cria dist\ECUProTune\ECUProTune.exe e o pacote versionado em release\ECU
 
 ## Segurança
 
-O software atual trabalha em modo de gestão/simulação. Não existe driver de escrita física nem rotina de flash. Qualquer futura integração de hardware deverá ser isolada, explicitamente validada e bloqueada por defeito.
+O software atual trabalha em modo de gestão/simulação. O botão Guardar mapa grava apenas um ficheiro JSON local validado e não comunica com a ECU. Não existe driver de escrita física nem rotina de flash. Qualquer futura integração de hardware deverá ser isolada, explicitamente validada e bloqueada por defeito.
