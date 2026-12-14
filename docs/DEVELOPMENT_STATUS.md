@@ -1,3 +1,11 @@
+## 2026-12-14 — biblioteca local de mapas (PR #32)
+
+- A PR #32 acrescenta o serviço `MapLibrary` para listar e carregar mapas JSON locais, validando nomes, estrutura, valores finitos e intervalo suportado; a leitura usa o parser JSON estrito e não altera o ficheiro de origem.
+- A interface disponibiliza a biblioteca local no TuningPanel e permite carregar os valores no MapEditor; a operação é explicitamente local, sem comunicação ou escrita na ECU.
+- Testes dedicados cobrem ordenação/listagem, leitura, formatos inválidos, valores não finitos/overflow, limites, nomes inseguros, ficheiros ausentes e imutabilidade do ficheiro.
+- A PR foi originalmente empilhada sobre #28; após a integração da #28, a base foi actualizada para `main`. A documentação anterior da cadeia de mapas foi substituída pelo estado mais recente da main, mantendo esta descrição funcional.
+- Validação local reportada pelo André: 141 testes PASS no conjunto #28 + #32. A verificação GitHub do novo head ainda é necessária antes do merge.
+
 # ECU Pro Tune — Development Status
 
 ## 2026-11-26 — Scheduler GUI integrado
