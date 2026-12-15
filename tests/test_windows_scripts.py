@@ -34,7 +34,7 @@ def test_windows_build_includes_runtime_data_and_collects_gui_resources() -> Non
     assert "--collect-all matplotlib" in build_script
     assert "scripts\\generate_windows_version_info.py" in build_script
     assert "--version-file build\\windows_version_info.txt" in build_script
-    assert r"dist\\ECUProTune\\ECUProTune.exe" in build_script
+    assert r"dist\ECUProTune\ECUProTune.exe" in build_script
     assert (
         "python.exe -m pip install -r requirements-build.txt "
         "-c requirements-ci-win-py311.lock"
@@ -82,3 +82,4 @@ def test_ci_lock_pins_test_and_packaging_tools() -> None:
     assert "pip==26.3" in toolchain_lock
     assert "setuptools==84.2.1" in toolchain_lock
     assert "wheel==0.48.0" in toolchain_lock
+}
