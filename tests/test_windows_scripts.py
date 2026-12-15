@@ -82,4 +82,3 @@ def test_ci_lock_pins_test_and_packaging_tools() -> None:
     assert "pip==26.3" in toolchain_lock
     assert "setuptools==84.2.1" in toolchain_lock
     assert "wheel==0.48.0" in toolchain_lock
-}
