@@ -45,6 +45,9 @@ jobs:
       - name: Install pinned bootstrap toolchain
         run: .venv-audit/bin/python -m pip install -r requirements-toolchain-win-py311.lock
 
+      - name: Reconcile direct requirements with committed locks
+        run: .venv-audit/bin/python scripts/check_dependency_reconciliation.py
+
       - name: Install the exact CI runtime, test and build dependency set
         run: >-
           .venv-audit/bin/python -m pip install
