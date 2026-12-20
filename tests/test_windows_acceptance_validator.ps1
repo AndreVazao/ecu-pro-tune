@@ -31,6 +31,13 @@ foreach ($scriptPath in $scriptPaths) {
     }
 }
 
+$releaseReadinessContent = Get-Content -LiteralPath (Join-Path $repositoryRoot "scripts\check_release_readiness.ps1") -Raw
+if ($releaseReadinessContent -notmatch 'A validar aceitação manual 15/15' -or
+    $releaseReadinessContent -notmatch 'aceitação manual 15/15 PASS') {
+    throw "The release readiness gate must report all 15 acceptance cases."
+}
+Write-Host "PASS: release readiness summary reports 15/15 acceptance cases."
+
 $caseTitles = @(
     "Instalação limpa",
     "Virtual environment incompatível",
