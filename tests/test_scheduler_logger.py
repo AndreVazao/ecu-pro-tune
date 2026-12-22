@@ -25,6 +25,7 @@ def test_add_schedule_appends_valid_entries(
     assert data[0]["profile"] == "stage1.json"
     assert data[0]["executed"] is False
     assert data[1]["profile"] == "daily setup"
+    assert list(schedule_file.parent.glob(".schedules.json.*.tmp")) == []
 
 
 @pytest.mark.parametrize(
