@@ -95,7 +95,7 @@ class Scheduler(threading.Thread):
                 with tempfile.NamedTemporaryFile(
                     mode="w",
                     encoding="utf-8",
-                    newline="\\n",
+                    newline="\n",
                     prefix=f".{SCHEDULE_FILE.name}.",
                     suffix=".tmp",
                     dir=SCHEDULE_FILE.parent,
