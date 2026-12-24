@@ -137,6 +137,14 @@ O gate inclui, entre outros aspectos:
 - [x] Auditoria do ambiente de dependências Python integrada.
 - [ ] Melhoria futura: hashes de wheels/sdists e instalação verificável com `--require-hashes`. Esta melhoria não altera o estado dos gates manuais nem substitui a aceitação Windows.
 
+## 6.1. Reconciliação de dependências — integrada em 17-12-2026
+
+- [x] Verificador fail-fast `scripts/check_dependency_reconciliation.py` integrado na `main`.
+- [x] Compara requisitos directos runtime/test/build com locks Windows CPython 3.11; segue includes e constraints, valida markers e rejeita pins ausentes, incompatíveis ou conflituosos.
+- [x] Executado antes da instalação completa em Windows CI e Dependency Audit.
+- [x] Evidência no commit `cc3f453caad0d6c0b79ee11c6c96744afe4d5116`: Windows CI push run [49981491176](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/49981491176) — SUCCESS; Security Audit push run [49981491184](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/49981491184) — SUCCESS.
+- [ ] Hashes de wheels/sdists e instalação com `--require-hashes` continuam por implementar; não inferir esta capacidade a partir da reconciliação de versões.
+
 ## 6. Próximas prioridades
 
 1. **Aceitação manual Windows:** executar os 15 casos no PC físico do André, registar resultados reais e corrigir eventuais defeitos encontrados.

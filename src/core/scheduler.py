@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import tempfile
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -85,12 +87,34 @@ class Scheduler(threading.Thread):
     def _write_schedule_file(data: list[dict[str, Any]]) -> None:
         with Scheduler._file_lock:
             SCHEDULE_FILE.parent.mkdir(parents=True, exist_ok=True)
-            temporary = SCHEDULE_FILE.with_suffix(SCHEDULE_FILE.suffix + ".tmp")
-            temporary.write_text(
-                json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False),
-                encoding="utf-8",
-            )
-            temporary.replace(SCHEDULE_FILE)
+            serialized = json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False)
+            temporary: Path | None = None
+            try:
+                # Use a unique same-directory file so stale temporary files and
+                # concurrent writers never share a fixed path.
+                with tempfile.NamedTemporaryFile(
+                    mode="w",
+                    encoding="utf-8",
+                    newline="\n",
+                    prefix=f".{SCHEDULE_FILE.name}.",
+                    suffix=".tmp",
+                    dir=SCHEDULE_FILE.parent,
+                    delete=False,
+                ) as stream:
+                    temporary = Path(stream.name)
+                    stream.write(serialized)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+
+                # Close before replacement for Windows compatibility.
+                temporary.replace(SCHEDULE_FILE)
+                temporary = None
+            finally:
+                if temporary is not None:
+                    try:
+                        temporary.unlink(missing_ok=True)
+                    except OSError:
+                        pass
 
     @staticmethod
     def list_schedules() -> list[dict[str, Any]]:

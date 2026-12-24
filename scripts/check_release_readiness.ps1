@@ -62,10 +62,10 @@ if (-not (Test-Path -LiteralPath $validatorPath -PathType Leaf)) {
 Write-Host "A verificar integridade do pacote..."
 & $verifierPath -ReleaseDirectory $releasePath
 
-Write-Host "A validar aceitação manual 14/14..."
+Write-Host "A validar aceitação manual 15/15..."
 & $validatorPath -ReportPath $reportPath -RequirePass
 
 Write-Host ""
-Write-Host "RELEASE READY: pacote íntegro e aceitação manual 14/14 PASS."
+Write-Host "RELEASE READY: pacote íntegro e aceitação manual 15/15 PASS."
 Write-Host "Versão: $($manifest.version)"
 Write-Host "Relatório: $reportPath"
