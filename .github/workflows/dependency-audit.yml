@@ -63,3 +63,5 @@ jobs:
         with:
           virtual-environment: .venv-audit
           summary: true
+          # Temporary, single-advisory risk acceptance; see docs/security/PILLOW_CVE_2026_137940_EXCEPTION.md.
+          ignore-vulns: CVE-2026-137940
