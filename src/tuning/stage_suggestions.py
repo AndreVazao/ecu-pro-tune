@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -28,8 +29,6 @@ class StageSuggestionError(ValueError):
 class StageApprovalError(RuntimeError):
     """A suggestion is stale or cannot be published as a new profile."""
 
-
-from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -118,6 +117,22 @@ class StageSuggestionEngine:
             raise StageSuggestionError("O perfil de origem não contém um objeto JSON.")
         return data
 
+    @staticmethod
+    def _map_stem(filename: str) -> str:
+        if (
+            not isinstance(filename, str)
+            or Path(filename).name != filename
+            or "/" in filename
+            or "\\" in filename
+            or Path(filename).suffix.casefold() != ".json"
+        ):
+            raise StageSuggestionError("Referência de mapa inválida; esperado nome JSON local.")
+        stem = Path(filename).stem
+        valid, reason = validate_map_name(stem)
+        if not valid:
+            raise StageSuggestionError(f"Referência de mapa inválida: {reason}")
+        return stem
+
     def propose(
         self, profile_name: str, stage: str, *, user_owned: bool
     ) -> StageProposal:
@@ -131,7 +146,7 @@ class StageSuggestionEngine:
             )
 
         try:
-            original_values = self.map_library.load_map(Path(map_name).stem)
+            original_values = self.map_library.load_map(self._map_stem(map_name))
         except (OSError, ValueError) as exc:
             raise StageSuggestionError(f"Mapa de origem inválido: {exc}") from exc
 
@@ -216,7 +231,7 @@ class StageSuggestionEngine:
             raise StageApprovalError("O perfil original mudou desde a criação da proposta.")
 
         try:
-            current_map = self.map_library.load_map(Path(proposal.source_map_name).stem)
+            current_map = self.map_library.load_map(self._map_stem(proposal.source_map_name))
         except (OSError, ValueError) as exc:
             raise StageApprovalError(f"O mapa original deixou de ser válido: {exc}") from exc
         if tuple(current_map) != proposal.source_map_values:
