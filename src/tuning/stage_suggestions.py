@@ -93,8 +93,10 @@ class StageSuggestionEngine:
     @staticmethod
     def _profile_filename(name: str) -> str:
         valid, reason = validate_map_name(name)
-        if not valid or name.strip().endswith(".json"):
+        if not valid:
             raise StageSuggestionError(f"Nome de perfil inválido: {reason}")
+        if name.strip().casefold().endswith(".json"):
+            raise StageSuggestionError("Indica o nome do perfil sem a extensão .json.")
         return f"{name.strip()}.json"
 
     def _load_source_profile(
@@ -236,6 +238,15 @@ class StageSuggestionEngine:
             raise StageApprovalError(f"O mapa original deixou de ser válido: {exc}") from exc
         if tuple(current_map) != proposal.source_map_values:
             raise StageApprovalError("O mapa original mudou desde a criação da proposta.")
+
+        # Recompute the complete proposal so callers cannot forge its contents.
+        fresh_proposal = self.propose(
+            proposal.source_profile_name,
+            proposal.stage,
+            user_owned=proposal.source_user_owned,
+        )
+        if fresh_proposal != proposal:
+            raise StageApprovalError("A proposta foi alterada ou deixou de corresponder à origem.")
 
         source_filename = self._profile_filename(proposal.source_profile_name)
         backup = (
