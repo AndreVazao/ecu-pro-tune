@@ -85,6 +85,45 @@ class ProfileManager:
 
         return target
 
+    def create_profile(self, name: str, data: dict[str, Any]) -> Path:
+        """Create a new user profile atomically without replacing an existing one."""
+        if not isinstance(data, dict):
+            raise TypeError("Os dados do perfil têm de ser um objeto.")
+        target = self._profile_path(name, self.base_dir)
+        serialized = json.dumps(
+            data,
+            indent=2,
+            ensure_ascii=False,
+            allow_nan=False,
+        )
+
+        temporary: Path | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                newline="\\n",
+                prefix=f".{target.name}.",
+                suffix=".tmp",
+                dir=target.parent,
+                delete=False,
+            ) as stream:
+                temporary = Path(stream.name)
+                stream.write(serialized)
+                stream.flush()
+                os.fsync(stream.fileno())
+
+            # Atomic create-if-absent: an approval can never overwrite a profile.
+            os.link(temporary, target)
+        finally:
+            if temporary is not None:
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    pass
+
+        return target
+
     def load_saved_profile(self, name: str) -> dict[str, Any] | None:
         target = self._profile_path(name, self.base_dir)
         if not target.exists():
