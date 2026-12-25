@@ -176,3 +176,44 @@ def test_atomic_create_profile_never_overwrites_existing_profile(tmp_path: Path)
     assert target.read_bytes() == original
     assert manager.load_saved_profile("New") == {"rpm_limit": 6200}
     assert list(manager.base_dir.glob(".*.tmp")) == []
+
+
+def test_config_profile_is_backed_up_before_creating_user_owned_stage_profile(
+    tmp_path: Path,
+) -> None:
+    engine, manager, maps, configs, backups = make_engine(tmp_path)
+    template = {
+        "Profile_Name": "Factory",
+        "rpm_limit": 6000,
+        "map": "factory_map.json",
+    }
+    template_path = configs / "Factory.json"
+    template_path.write_text(json.dumps(template), encoding="utf-8")
+    (maps / "factory_map.json").write_text(
+        json.dumps({"values": [5.0, 15.0]}), encoding="utf-8"
+    )
+    original_bytes = template_path.read_bytes()
+
+    proposal = engine.propose("Factory", "Stage 1", user_owned=False)
+    result = engine.approve(
+        proposal, new_profile_name="Factory Stage 1", approved=True
+    )
+
+    assert result.backup_path.is_file()
+    assert result.backup_path.read_bytes() == original_bytes
+    assert template_path.read_bytes() == original_bytes
+    assert manager.load_saved_profile("Factory Stage 1") is not None
+    assert len(list(backups.glob("*.bak.json"))) == 1
+
+
+def test_unsafe_map_reference_is_rejected_without_path_fallback(tmp_path: Path) -> None:
+    engine, manager, maps, _, _ = make_engine(tmp_path)
+    manager.save_profile(
+        "Daily", {"Profile_Name": "Daily", "map": "../daily_map.json"}
+    )
+    (maps / "daily_map.json").write_text(
+        json.dumps({"values": [1.0, 2.0]}), encoding="utf-8"
+    )
+
+    with pytest.raises(StageSuggestionError, match="Mapa de origem inválido"):
+        engine.propose("Daily", "Stage 1", user_owned=True)
