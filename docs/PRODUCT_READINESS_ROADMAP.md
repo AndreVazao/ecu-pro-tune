@@ -1,6 +1,6 @@
 # ECU ProTune — roadmap de prontidão do produto
 
-**Estado actualizado:** 14-12-2026 (UTC)  
+**Estado actualizado:** 26-12-2026 (UTC)  
 **Repositório:** [AndreVazao/ecu-pro-tune](https://github.com/AndreVazao/ecu-pro-tune)  
 **Branch principal:** `main`  
 **Baseline funcional:** lotes 1, 2 e 3 integrados  
@@ -22,10 +22,11 @@
 | Referência perfil → mapa | Integrada | Campo explícito `map` é autoritativo; referências inválidas não fazem fallback silencioso; perfis legacy sem referência mantêm compatibilidade. |
 | Backup / restauro | Integrados | Ownership de perfis do utilizador; UI com pré-visualização e confirmação; templates distribuídos protegidos. |
 | Scheduler | Core e GUI simulada | Gestão local de agendamentos e recuperação de callbacks transitórios; nenhuma acção física. |
+| Sugestões Stage 1/2/3 | **Parcial** | Núcleo de propostas abstractas de simulação integrado em 25-12-2026; falta UI, limites de engenharia específicos por veículo e aceitação manual. Não representa calibração física. |
 | Validação numérica | Integrada | Rejeição de valores não finitos e entradas inválidas nos fluxos abrangidos pelos testes. |
 | Persistência | Integrada nos fluxos abrangidos | Escrita atómica de perfis e publicação segura de backups; auditoria Windows de migração documentada, sem migração automática para LocalAppData activada. |
 | Dependências Windows | Versões fixadas | Runtime, testes, build e toolchain com constraints para Windows CPython 3.11; hashes de wheels/sdists ainda não incluídos. |
-| Auditoria de dependências | Integrada | Workflow de auditoria do ambiente runtime/test/build/toolchain; último resultado sem vulnerabilidades conhecidas. |
+| Auditoria de dependências | **Com exceção temporária** | O workflow continua activo, mas exclui explicitamente `CVE-2026-137940` via `ignore-vulns`; Pillow 13.0.0 permanece no lock Windows. Resultado verde não significa ausência de vulnerabilidades. Issue [#58](https://github.com/AndreVazao/ecu-pro-tune/issues/58). |
 | Build Windows | CI validado | Instalador smoke, PyInstaller onedir, metadados EXE, arranque, ZIP, manifesto e verificação independente. |
 | Aceitação manual Windows | **PENDENTE** | 15 casos por executar no Windows físico do André. |
 | Release 0.1.0 | **BLOQUEADA** | Não publicar até existir aceitação manual real 15/15 e aprovação final explícita. |
@@ -71,7 +72,9 @@ Os lotes de implementação 1, 2 e 3 estão integrados na `main`. As secções a
 
 ## 3. Evidência de validação automatizada
 
-A baseline integrada mais recente antes desta actualização documental é:
+### Baseline histórica (14-12-2026)
+
+A baseline histórica integrada antes das alterações posteriores era:
 
 - **Main:** `9479aa98888d92db1b4d61122a622b6f94e0c9f1`
 - **Windows CI push:** [run 49402893783](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/49402893783)
@@ -82,6 +85,15 @@ A baseline integrada mais recente antes desta actualização documental é:
 A sequência de integração preservou a contagem de testes: 167 → 168 → 169 → 180 → 185 → 185 → 187. A contagem final foi lida do log do workflow concluído, não inferida a partir de PRs ou de testes locais.
 
 A CI também executou compilação Python, validação PowerShell, instalador Windows, imports, construção Tk, PyInstaller, verificação de metadados do EXE, smoke test de arranque, empacotamento e verificação independente do ZIP. Estes passos são automatizados e não contam como aceitação manual.
+
+### Estado actual da integração (26-12-2026)
+
+- **Main:** `00610317634db5b0342d1f293922419fff147480` (merge da PR [#69](https://github.com/AndreVazao/ecu-pro-tune/pull/69)).
+- **Windows CI push:** [run 51809801615](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/51809801615) — `success`.
+- **Dependency Audit push:** [run 51809801397](https://github.com/AndreVazao/ecu-pro-tune/actions/runs/51809801397) — `success`, com a exclusão temporária de `CVE-2026-137940` ainda activa.
+- A PR #69 integrou o núcleo de sugestões Stage em modo de simulação. O requisito continua parcial; não existe UI nem calibração física validada.
+- O lock `requirements-win-py311.lock` mantém `Pillow==13.0.0`. A excepção está documentada em `docs/security/PILLOW_CVE_2026_137940_EXCEPTION.md`; não é uma correcção.
+- O roadmap não declara uma contagem de testes actual sem consultar o log detalhado do run correspondente.
 
 ## 4. Aceitação manual Windows — gate obrigatório
 
@@ -164,4 +176,4 @@ O gate inclui, entre outros aspectos:
 
 ---
 
-**Conclusão:** os lotes 1, 2 e 3, a auditoria de persistência documental e a infraestrutura de dependências/segurança estão integrados. A main tem 187 testes aprovados e a auditoria de dependências não encontrou vulnerabilidades conhecidas. O ECU ProTune continua um produto de gestão e simulação local. A versão 0.1.0 **não está pronta para release**: a aceitação manual real de 15/15 casos no Windows do André continua pendente e bloqueia qualquer publicação.
+**Conclusão (26-12-2026):** os lotes 1, 2 e 3 e as melhorias de Scheduler/JSON estão integrados; o núcleo de sugestões Stage também foi integrado, mas permanece parcial e estritamente simulado. Os runs actuais de Windows CI e Dependency Audit na main terminaram `success`; a auditoria mantém, porém, a exclusão temporária de `CVE-2026-137940` e não deve ser descrita como livre de vulnerabilidades. O estado da protecção da branch não foi confirmado nesta revisão: a leitura do endpoint de branch protection não está autorizada à integração e o endpoint de rulesets devolveu lista vazia. A issue [#68](https://github.com/AndreVazao/ecu-pro-tune/issues/68) continua a acompanhar a governação. O ECU ProTune continua um produto local de gestão e simulação, sem validação em hardware real. A versão 0.1.0 **não está pronta para release**: a aceitação manual real de 15/15 casos no Windows do André continua pendente e bloqueia qualquer publicação.
