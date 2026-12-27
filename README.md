@@ -13,9 +13,18 @@ Aplicação desktop Python para gestão visual de perfis de calibração automó
 - Gráfico live com matplotlib.
 - Backup de perfis e rollback.
 - Scheduler com persistência validada, gestão GUI para listar/criar/cancelar e callback exclusivamente simulado.
+- Núcleo experimental de propostas Stage 1/2/3, apenas em modo de simulação e ainda sem interface gráfica própria.
 - Testes automatizados e Windows CI.
 - Ambiente virtual isolado.
 - Nenhuma escrita física de ECU nesta fase.
+
+## Propostas Stage — limites actuais
+
+O núcleo `src/tuning/stage_suggestions.py` consegue comparar um mapa local com uma proposta abstracta Stage 1, 2 ou 3 e apresentar as alterações ponto a ponto. A criação de um novo perfil exige aprovação manual explícita, revalidação da origem e backup.
+
+**Importante:** os deltas actuais (+1, +2 e +3) são unidades abstractas de simulação sobre valores normalizados. Não representam pressão de turbo, combustível, avanço de ignição, binário, RPM ou qualquer outra grandeza física. Não constituem uma calibração tecnicamente validada nem uma recomendação para um veículo.
+
+Esta capacidade ainda não tem interface gráfica própria, modelos específicos por motor/ECU ou validação em hardware. Não deve ser utilizada para gerar, escrever ou aplicar calibrações reais. O produto permanece limitado a gestão, visualização e simulação local.
 
 ## Instalação Windows
 
@@ -61,7 +70,7 @@ O build cria dist\ECUProTune\ECUProTune.exe e o pacote versionado em release\ECU
 
 - src/app: interface e dashboard
 - src/core: serviços centrais
-- src/tuning: mapas, validação e gráficos
+- src/tuning: mapas, validação, gráficos e propostas Stage simuladas
 - src/utils: paths e utilitários
 - configs: perfis
 - maps: mapas
@@ -70,4 +79,4 @@ O build cria dist\ECUProTune\ECUProTune.exe e o pacote versionado em release\ECU
 
 ## Segurança
 
-O software atual trabalha em modo de gestão/simulação. O botão Guardar mapa grava apenas um ficheiro JSON local validado e não comunica com a ECU. Não existe driver de escrita física nem rotina de flash. Qualquer futura integração de hardware deverá ser isolada, explicitamente validada e bloqueada por defeito.
+O software atual trabalha em modo de gestão/simulação. O botão Guardar mapa grava apenas um ficheiro JSON local validado e não comunica com a ECU. Não existe driver de escrita física nem rotina de flash. As propostas Stage são abstractas e exclusivamente simuladas; não são calibrações de motor. Qualquer futura integração de hardware deverá ser isolada, explicitamente validada e bloqueada por defeito.
