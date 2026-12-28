@@ -217,3 +217,26 @@ def test_unsafe_map_reference_is_rejected_without_path_fallback(tmp_path: Path) 
 
     with pytest.raises(StageSuggestionError, match="Mapa de origem inválido"):
         engine.propose("Daily", "Stage 1", user_owned=True)
+
+
+def test_user_profile_symlink_is_rejected_before_profile_loading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    engine, manager, maps, _, _ = make_engine(tmp_path)
+    add_user_profile(manager, maps, [0.0, 10.0])
+    source_path = manager.base_dir / "Daily.json"
+    original_is_symlink = Path.is_symlink
+
+    def report_source_as_symlink(path: Path) -> bool:
+        if path == source_path:
+            return True
+        return original_is_symlink(path)
+
+    def unexpected_profile_read(name: str) -> dict[str, object] | None:
+        raise AssertionError("A symlinked user profile must not be read.")
+
+    monkeypatch.setattr(Path, "is_symlink", report_source_as_symlink)
+    monkeypatch.setattr(manager, "load_saved_profile", unexpected_profile_read)
+
+    with pytest.raises(StageSuggestionError, match="perfil de origem não pode ser um link simbólico"):
+        engine.propose("Daily", "Stage 1", user_owned=True)

@@ -30,7 +30,6 @@ class StageApprovalError(RuntimeError):
     """A suggestion is stale or cannot be published as a new profile."""
 
 
-
 @dataclass(frozen=True)
 class StageChange:
     index: int
@@ -104,6 +103,11 @@ class StageSuggestionEngine:
     ) -> dict[str, Any]:
         filename = self._profile_filename(profile_name)
         if user_owned:
+            source = self.profile_manager.base_dir / filename
+            if source.is_symlink():
+                raise StageSuggestionError(
+                    "O perfil de origem não pode ser um link simbólico."
+                )
             profile = self.profile_manager.load_saved_profile(profile_name)
             if profile is None:
                 raise FileNotFoundError(f"Perfil do utilizador não encontrado: {filename}")
