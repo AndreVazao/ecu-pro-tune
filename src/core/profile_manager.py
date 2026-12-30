@@ -32,6 +32,13 @@ class ProfileManager:
             raise ValueError("Nome de perfil inválido.")
         return base_dir / f"{cleaned}.json"
 
+    @staticmethod
+    def _reject_symlink(target: Path, description: str) -> None:
+        # Check before exists(): exists() follows links and returns False for
+        # dangling links, which would otherwise hide an unsafe path.
+        if target.is_symlink():
+            raise ValueError(f"{description} não pode ser um link simbólico.")
+
     def list_saved_profiles(self) -> list[str]:
         return sorted(
             file.stem for file in self.base_dir.glob("*.json") if file.is_file()
@@ -126,6 +133,7 @@ class ProfileManager:
 
     def load_saved_profile(self, name: str) -> dict[str, Any] | None:
         target = self._profile_path(name, self.base_dir)
+        self._reject_symlink(target, "O perfil")
         if not target.exists():
             return None
         data = strict_json_loads(target.read_text(encoding="utf-8"))
@@ -143,6 +151,7 @@ class ProfileManager:
         ):
             raise ValueError("Nome de configuração inválido.")
         target = CONFIGS_DIR / filename
+        self._reject_symlink(target, "A configuração")
         if not target.exists():
             return None
         data = strict_json_loads(target.read_text(encoding="utf-8"))
