@@ -77,6 +77,7 @@ def test_saved_profile_symlink_is_rejected_before_existence_check(
     manager = ProfileManager(base_dir=tmp_path / "profiles")
     source = manager.base_dir / "Daily.json"
     original_is_symlink = Path.is_symlink
+    original_exists = Path.exists
 
     def report_source_as_symlink(path: Path) -> bool:
         return True if path == source else original_is_symlink(path)
@@ -84,7 +85,7 @@ def test_saved_profile_symlink_is_rejected_before_existence_check(
     def unexpected_exists_check(path: Path) -> bool:
         if path == source:
             raise AssertionError("A symlink must be rejected before exists().")
-        return Path.exists(path)
+        return original_exists(path)
 
     monkeypatch.setattr(Path, "is_symlink", report_source_as_symlink)
     monkeypatch.setattr(Path, "exists", unexpected_exists_check)
@@ -102,6 +103,7 @@ def test_config_profile_symlink_is_rejected_before_existence_check(
     target = config_dir / "Daily.json"
     monkeypatch.setattr(profile_module, "CONFIGS_DIR", config_dir)
     original_is_symlink = Path.is_symlink
+    original_exists = Path.exists
 
     def report_target_as_symlink(path: Path) -> bool:
         return True if path == target else original_is_symlink(path)
@@ -109,7 +111,7 @@ def test_config_profile_symlink_is_rejected_before_existence_check(
     def unexpected_exists_check(path: Path) -> bool:
         if path == target:
             raise AssertionError("A symlink must be rejected before exists().")
-        return Path.exists(path)
+        return original_exists(path)
 
     monkeypatch.setattr(Path, "is_symlink", report_target_as_symlink)
     monkeypatch.setattr(Path, "exists", unexpected_exists_check)
